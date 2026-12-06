@@ -1,0 +1,3010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Mystery Bone Challenge</title>
+  <style>
+    :root {
+      --bg: #f4f7f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #d9e2ec;
+      --text: #102a43;
+      --muted: #486581;
+      --primary: #0f766e;
+      --primary-hover: #0d5e58;
+      --primary-soft: #e6fffa;
+      --guide-bg: #eff6ff;
+      --guide-border: #bfdbfe;
+      --guide-text: #1e3a8a;
+      --yes-bg: #dcfce7;
+      --yes-text: #166534;
+      --yes-border: #86efac;
+      --no-bg: #fee2e2;
+      --no-text: #991b1b;
+      --no-border: #fca5a5;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --warn-border: #fcd34d;
+      --region-head: #7c3aed;
+      --region-trunk: #0369a1;
+      --region-upper: #b45309;
+      --region-lower: #15803d;
+      --shadow: 0 2px 8px rgba(16, 42, 67, 0.06);
+      --radius: 10px;
+    }
+
+    /* High-contrast mode */
+    body.high-contrast {
+      --bg: #000000;
+      --surface: #000000;
+      --surface-alt: #111111;
+      --border: #ffffff;
+      --text: #ffffff;
+      --muted: #ffff66;
+      --primary: #ffff00;
+      --primary-hover: #ffffff;
+      --primary-soft: #333300;
+      --guide-bg: #000000;
+      --guide-border: #ffffff;
+      --guide-text: #ffffff;
+      --yes-bg: #003300;
+      --yes-text: #66ff66;
+      --yes-border: #66ff66;
+      --no-bg: #330000;
+      --no-text: #ff8080;
+      --no-border: #ff8080;
+      --warn-bg: #332b00;
+      --warn-text: #ffff66;
+      --warn-border: #ffff66;
+      --region-head: #e0b0ff;
+      --region-trunk: #80d4ff;
+      --region-upper: #ffc266;
+      --region-lower: #80ff80;
+      --shadow: none;
+    }
+    body.high-contrast .btn-primary { color: #000000; }
+    body.high-contrast input, body.high-contrast select, body.high-contrast textarea { background: #000000; color: #ffffff; }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container { max-width: 1220px; margin: 0 auto; padding: 20px 16px 40px; }
+
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .title-group h1 { margin: 0 0 4px; font-size: 1.45rem; }
+    .subtitle { margin: 0; font-size: 0.92rem; color: var(--muted); }
+
+    .header-controls { display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
+    .controls-row, .stats-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: flex-end; }
+
+    .segmented { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .segmented button { border-radius: 0; border: none; border-right: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 7px 12px; }
+    .segmented button:last-child { border-right: none; }
+    .segmented button[aria-pressed="true"] { background: var(--primary); color: #ffffff; }
+    body.high-contrast .segmented button[aria-pressed="true"] { color: #000000; }
+    .control-label { font-size: 0.82rem; font-weight: 700; color: var(--muted); }
+
+    .stat-pill {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .stat-pill.unlocked { background: var(--yes-bg); border-color: var(--yes-border); color: var(--yes-text); }
+    .stat-pill.locked { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      padding: 9px 15px;
+      font-weight: 600;
+      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+    button:disabled { cursor: not-allowed; opacity: 0.55; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-alt); }
+    .btn-audio {
+      background: var(--surface);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      font-size: 0.8rem;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .btn-audio:hover:not(:disabled) { background: var(--primary-soft); border-color: var(--primary); }
+
+    .layout { display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 20px; align-items: start; }
+    /* Wide screens: the side panel stays in view while the main area scrolls */
+    @media (min-width: 901px) {
+      .layout > aside { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    }
+    .answers-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .inline-answers { border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 12px; background: var(--surface); }
+    .inline-answers .transcript-list { max-height: 320px; }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .header-controls { align-items: flex-start; }
+      .controls-row, .stats-bar { justify-content: flex-start; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .card h2 { margin: 0 0 6px; font-size: 1.12rem; }
+    .card-desc { margin: 0 0 14px; font-size: 0.9rem; color: var(--muted); }
+
+    .steps-box {
+      background: var(--guide-bg);
+      border: 1px solid var(--guide-border);
+      color: var(--guide-text);
+      border-radius: 8px;
+      padding: 12px 15px;
+      margin-bottom: 16px;
+    }
+    .steps-list { margin: 0 0 8px; padding: 0; list-style: none; font-weight: 600; }
+    .steps-note { margin: 0; font-size: 0.9rem; border-top: 1px solid var(--guide-border); padding-top: 8px; }
+
+    /* Worksheet */
+    .region { margin-bottom: 22px; }
+    .region-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border-left: 8px solid var(--region-color);
+      background: var(--surface-alt);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .region-heading .q-text { font-size: 1.08rem; font-weight: 700; }
+    .region[data-region="Head"] { --region-color: var(--region-head); }
+    .region[data-region="Trunk"] { --region-color: var(--region-trunk); }
+    .region[data-region="Upper limbs"] { --region-color: var(--region-upper); }
+    .region[data-region="Lower limbs"] { --region-color: var(--region-lower); }
+
+    .bone-group {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--region-color);
+      border-radius: 8px;
+      padding: 8px 10px 4px;
+      margin: 0 0 10px 14px;
+      background: var(--surface);
+    }
+    .bone-number { font-weight: 800; color: var(--region-color); font-size: 1rem; }
+    .bone-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 8px 4px 0; }
+    .bone-group.unlabelled { padding-top: 10px; }
+
+    .q-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      margin-bottom: 4px;
+    }
+    .q-row:hover:not(.asked) { border-color: var(--primary); background: var(--primary-soft); }
+    .q-row.selected { border-color: var(--primary); background: var(--primary-soft); box-shadow: inset 0 0 0 1px var(--primary); }
+    .q-row.asked { opacity: 0.7; }
+    .q-select {
+      flex: 1;
+      text-align: left;
+      background: none;
+      border: none;
+      padding: 0;
+      font-weight: 400;
+      color: var(--text);
+    }
+    .q-select:disabled { cursor: default; opacity: 1; }
+    .q-row.asked .q-select { text-decoration: line-through; text-decoration-thickness: 1px; }
+    .q-dots { color: var(--muted); font-weight: 700; }
+    .kw-chip {
+      display: inline-block;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 999px;
+      padding: 0 9px;
+      margin: 1px 3px 1px 0;
+      font-size: 0.92rem;
+    }
+    .row-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .practice-box {
+      border: 2px solid var(--primary);
+      background: var(--surface-alt);
+      border-radius: 8px;
+      padding: 12px;
+      margin: 2px 0 10px;
+    }
+    .practice-box label { display: block; font-weight: 700; font-size: 0.94rem; margin-bottom: 6px; }
+    .practice-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+
+    input[type="text"], select, textarea {
+      width: 100%;
+      font: inherit;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      border: 1px solid transparent;
+    }
+    .badge-yes { background: var(--yes-bg); color: var(--yes-text); border-color: var(--yes-border); }
+    .badge-no { background: var(--no-bg); color: var(--no-text); border-color: var(--no-border); }
+
+    .banner { padding: 11px 14px; border-radius: 8px; font-size: 0.92rem; margin-bottom: 12px; border: 1px solid transparent; }
+    .banner-warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+    .banner-success { background: var(--yes-bg); color: var(--yes-text); border-color: var(--yes-border); }
+    .banner-error { background: var(--no-bg); color: var(--no-text); border-color: var(--no-border); }
+    .practice-box .banner-error { margin: 8px 0 0; }
+
+    .guess-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .guess-controls select { flex: 1; min-width: 170px; }
+
+    .transcript-list, .guess-history { list-style: none; margin: 0; padding: 0; }
+    .transcript-list { max-height: 420px; overflow-y: auto; }
+    .transcript-item, .guess-history li {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-alt);
+      margin-bottom: 8px;
+      font-size: 0.92rem;
+    }
+    .transcript-num { font-weight: 700; color: var(--primary); margin-right: 6px; }
+
+    .empty-state {
+      padding: 16px;
+      text-align: center;
+      color: var(--muted);
+      background: var(--surface-alt);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+    }
+
+    .checklist { margin: 0 0 12px; padding-left: 18px; font-size: 0.9rem; color: var(--muted); }
+    .reflection-meta { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); margin: 6px 0 12px; }
+    .saved-reflection {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 14px;
+      white-space: pre-wrap;
+      margin-bottom: 14px;
+    }
+
+    /* Card text cannot be selected or copied */
+    #worksheet .q-select, #worksheet .kw-chip, #worksheet .bone-number, #worksheet .q-dots {
+      -webkit-user-select: none; -moz-user-select: none; user-select: none; -webkit-touch-callout: none;
+    }
+    /* Transcript text cannot be selected or copied (side panel and "Show my answers" panel) */
+    #transcript-container, #inline-answers {
+      -webkit-user-select: none; -moz-user-select: none; user-select: none; -webkit-touch-callout: none;
+    }
+    .q-row.locked { opacity: 0.5; }
+    .q-row.locked:hover { border-color: transparent; background: none; }
+    .lock-icon { font-size: 0.85rem; margin-right: 4px; }
+    .full-question { display: block; margin-top: 4px; font-size: 0.92rem; color: var(--guide-text); font-style: italic; }
+    .btn-hint { padding: 3px 8px; font-size: 0.78rem; border-radius: 6px; background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+    .btn-hint:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+    #worksheet .full-question { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .check-status { font-size: 0.9rem; margin: 8px 0 0; }
+    .check-ok { color: var(--yes-text); font-weight: 700; }
+    .paste-note { font-size: 0.85rem; color: var(--warn-text); margin: 6px 0 0; }
+    .table-wrap { overflow-x: auto; }
+    .checklist-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    .checklist-table th, .checklist-table td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+    .checklist-table thead th { background: var(--surface-alt); }
+    .checklist-table tbody th { white-space: nowrap; }
+    .checklist-table td ul { margin: 6px 0 0; padding-left: 18px; }
+    .checklist-table .tick-cell { text-align: center; vertical-align: middle; width: 70px; }
+    .checklist-table .tick-cell input { width: 22px; height: 22px; cursor: pointer; }
+    .checklist-table tr.done th, .checklist-table tr.done td { background: var(--yes-bg); }
+    .roles-note { font-size: 0.9rem; background: var(--guide-bg); border: 1px solid var(--guide-border); color: var(--guide-text); border-radius: 8px; padding: 10px 12px; }
+    .no-note { margin: 10px 0; }
+    .reference { margin-top: 8px; }
+    .reference h3 { font-size: 0.98rem; margin: 14px 0 4px; }
+    .reference ul { margin: 4px 0; padding-left: 20px; }
+    @media (max-width: 600px) { .checklist-table tbody th { white-space: normal; } }
+    .post-checklist { list-style: none; margin: 0; padding: 0; }
+    .post-checklist li { margin-bottom: 6px; }
+    .post-checklist label { align-items: center; }
+    .post-checklist label { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-alt); cursor: pointer; }
+    .post-checklist input { margin-top: 4px; width: 18px; height: 18px; flex-shrink: 0; }
+    .post-checklist .done label { background: var(--yes-bg); border-color: var(--yes-border); }
+    .post-checklist .step-name { font-weight: 700; }
+    .feedback-box { border-top: 1px solid var(--border); margin-top: 14px; padding-top: 14px; }
+    .feedback-note { margin: 6px 0 0; font-weight: 600; }
+    .feedback-status { margin: 6px 0 0; color: var(--yes-text); font-weight: 700; }
+    .btn-link { background: none; border: none; padding: 6px 0; color: var(--primary); text-decoration: underline; font-weight: 600; }
+    #win-banner { margin-bottom: 16px; }
+    .view-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    #view-note { font-size: 0.9rem; color: var(--muted); font-weight: 600; }
+    .proposal { border: 1px solid var(--guide-border); background: var(--guide-bg); color: var(--guide-text); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+    .proposal p { margin: 0 0 8px; }
+    .proposal .choice-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .proposal .chosen { font-weight: 700; margin-top: 8px; }
+    .summary-box { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 4px; }
+    .summary-box h3 { font-size: 1rem; margin: 0 0 4px; }
+    .summary-text { white-space: pre-wrap; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-family: inherit; font-size: 0.9rem; margin: 0 0 8px; }
+    .next-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    /* Dialogs (skeleton, My answers) */
+    dialog {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      padding: 16px 18px;
+      width: min(560px, calc(100vw - 24px));
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+    }
+    dialog::backdrop { background: rgba(16, 42, 67, 0.55); }
+    .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .dialog-head h2 { margin: 0; font-size: 1.1rem; }
+    #answers-dialog-body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    #answers-dialog-body .transcript-list { max-height: none; }
+
+    /* Skeleton diagram */
+    .skeleton-wrap { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+    .skeleton-svg { width: 230px; max-width: 100%; height: auto; flex-shrink: 0; margin: 0 auto; }
+    .skeleton-img { width: 120px; max-width: 100%; height: auto; flex-shrink: 0; margin: 0 auto; display: block; background: #ffffff; border-radius: 8px; }
+    .sk-head { --c: var(--region-head); }
+    .sk-trunk { --c: var(--region-trunk); }
+    .sk-upper { --c: var(--region-upper); }
+    .sk-lower { --c: var(--region-lower); }
+    .skeleton-svg .sk-fill { fill: var(--c); stroke: var(--c); stroke-width: 2; fill-opacity: 0.85; }
+    .skeleton-svg .sk-bone { stroke: var(--c); stroke-width: 9; }
+    .skeleton-svg .sk-thin { stroke: var(--c); stroke-width: 5; }
+    .skeleton-svg .sk-spine { stroke: var(--c); stroke-width: 7; stroke-dasharray: 9 3; }
+    .sk-label-head { fill: var(--region-head); stroke: var(--region-head); }
+    .sk-label-trunk { fill: var(--region-trunk); stroke: var(--region-trunk); }
+    .sk-label-upper { fill: var(--region-upper); }
+    .sk-label-lower { fill: var(--region-lower); }
+    .sk-labels text { stroke: none; }
+    .sk-leader { stroke-width: 1.5; }
+    .region-legend { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 220px; font-size: 0.93rem; }
+    #skeleton-card h2 { font-size: 1rem; margin-bottom: 8px; }
+    .skeleton-thumb { display: block; padding: 4px; background: #ffffff; border: 1px solid var(--border); border-radius: 8px; cursor: zoom-in; }
+    .skeleton-thumb:hover { border-color: var(--primary); }
+    .skeleton-thumb .skeleton-img { width: 120px; margin: 0; }
+    .skeleton-large { width: 230px; max-width: 100%; height: auto; margin: 0 auto; display: block; background: #ffffff; border-radius: 8px; }
+    /* Side panel order: phones show the skeleton card first */
+    .layout > aside { display: flex; flex-direction: column; }
+    @media (max-width: 900px) { #skeleton-card { order: -1; } }
+    .region-legend li { margin-bottom: 10px; }
+    .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--border); vertical-align: -2px; margin-right: 4px; }
+
+    /* Phones: floating "My answers" button */
+    .my-answers-fab { display: none; }
+    @media (max-width: 900px) {
+      .my-answers-fab {
+        display: inline-block;
+        position: fixed;
+        right: 14px;
+        bottom: 14px;
+        z-index: 50;
+        border-radius: 999px;
+        padding: 12px 18px;
+        box-shadow: 0 4px 14px rgba(16, 42, 67, 0.3);
+      }
+      .container { padding-bottom: 80px; }
+      header { padding: 14px; }
+      .title-group h1 { font-size: 1.2rem; }
+      .card { padding: 14px; }
+      .bone-group { margin-left: 4px; }
+      .q-row { flex-wrap: wrap; }
+      .row-controls { margin-left: auto; }
+    }
+
+    /* Text size indicator */
+    .control-group { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .size-value { font-size: 0.82rem; font-weight: 700; color: var(--muted); min-width: 3.2em; text-align: center; }
+
+    /* High contrast: extra fixes */
+    body.high-contrast dialog::backdrop { background: rgba(0, 0, 0, 0.85); }
+    body.high-contrast .q-row.locked { opacity: 0.65; }
+    body.high-contrast .q-row.selected, body.high-contrast .q-row:hover:not(.asked) { outline: 2px solid var(--primary); }
+    body.high-contrast .badge { border-width: 2px; }
+    body.high-contrast .kw-chip { background: #000000; border-color: #ffffff; color: #ffffff; }
+    body.high-contrast .btn-hint { color: #ffff66; border-color: #ffff66; }
+    body.high-contrast .full-question { color: #ffff66; }
+    body.high-contrast .my-answers-fab { color: #000000; box-shadow: 0 0 0 3px #ffffff; }
+    body.high-contrast a, body.high-contrast .btn-link { color: #ffff00; }
+    body.high-contrast .summary-text, body.high-contrast .checklist-table thead th { background: #111111; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1 id="main-title">The Mystery Bone Challenge · Level 1</h1>
+        <p class="subtitle" id="subtitle">Physiotherapy English Practice</p>
+      </div>
+      <div class="header-controls">
+        <div class="controls-row">
+          <span class="control-label" id="level-label">Level</span>
+          <div class="segmented" role="group" aria-labelledby="level-label" id="level-switch">
+            <button type="button" data-level="1" aria-pressed="true">Level 1</button>
+            <button type="button" data-level="2" aria-pressed="false">Level 2</button>
+            <button type="button" data-level="3" aria-pressed="false">Level 3</button>
+          </div>
+          <span class="control-group">
+            <span class="control-label" id="size-label">Text</span>
+            <span class="segmented" role="group" aria-labelledby="size-label">
+              <button type="button" id="btn-text-smaller" aria-label="Smaller text">A−</button>
+              <button type="button" id="btn-text-larger" aria-label="Larger text">A+</button>
+            </span>
+            <span class="size-value" id="size-value" aria-live="polite">100%</span>
+          </span>
+          <button type="button" class="btn-secondary" id="btn-contrast" aria-pressed="false">High contrast: Off</button>
+          <button type="button" class="btn-secondary" id="btn-read-on-click" aria-pressed="true">🔊 Read questions when I click: On</button>
+        </div>
+        <div class="stats-bar">
+          <span class="stat-pill" id="stat-questions">Questions: 0</span>
+          <span class="stat-pill" id="stat-guesses">Guesses: 0</span>
+          <span class="stat-pill locked" id="stat-unlock">Guessing locked: 0/5 questions · 0/3 Yes answers</span>
+          <button type="button" class="btn-secondary" id="btn-new-round">New Round</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- MAIN AREA -->
+      <section>
+        <div class="card" id="question-card">
+          <div class="steps-box" role="region" aria-label="How to play">
+            <ul class="steps-list">
+              <li>A. Look at the Category: e.g., Head, Trunk, Upper Limbs</li>
+              <li>B. Read the Clues</li>
+              <li>C. Identify the Bone.</li>
+              <li>D. Write the Answer.</li>
+            </ul>
+            <p class="steps-note">Each bone on the list is a separate option. Answer according to the list categories and the worksheet clues, not general anatomy.</p>
+          </div>
+          <p class="card-desc" id="level-instructions"></p>
+          <div class="view-row hidden" id="view-row">
+            <span id="view-note"></span>
+          </div>
+          <div class="banner banner-warn" id="region-message" role="status"></div>
+          <div id="worksheet" aria-label="Worksheet questions"></div>
+        </div>
+
+        <!-- AFTER A CORRECT GUESS: checklist + reflection + Get feedback -->
+        <div class="banner banner-success hidden" id="win-banner"></div>
+
+        <div class="card hidden" id="checklist-card">
+          <h2>Feedback checklist</h2>
+          <p class="card-desc">Tick the steps if it helps you (optional).</p>
+          <div id="post-checklist"></div>
+          <p class="no-note"><strong>A "No" answer is not a mistake.</strong></p>
+          <details class="reference">
+            <summary>Reference: read this before your first round</summary>
+            <h3>Remember</h3>
+            <ul>
+              <li>The AI will <strong>not</strong> write your reflection, your rewrite or your goal for you.</li>
+              <li>The AI follows the <strong>teacher's answer key</strong>. If an answer or a comment seems wrong, <strong>ask your teacher</strong>.</li>
+              <li><strong>No personal or clinical information</strong>, in the app or in the AI chat.</li>
+            </ul>
+            <h3>What the feedback looks like (Step 1)</h3>
+            <ul>
+              <li><strong>Strength – [heading]:</strong> one thing you did well, with an example.</li>
+              <li><strong>Point 1–3:</strong> <em>You wrote:</em> … → the problem → <em>Correct form:</em> …</li>
+              <li><strong>Previous goal:</strong> (from round 2) your progress on your last goal.</li>
+              <li><strong>Hints:</strong> if you used <strong>Show Level 2 version</strong> or <strong>Show full question</strong>, the feedback mentions it. This is not a penalty.</li>
+              <li><strong>"This feedback is selective."</strong> The feedback shows only the most important points, and each correction fixes only one error. If something is not mentioned, it is not necessarily correct.</li>
+            </ul>
+            <h3>The three headings</h3>
+            <ul>
+              <li><strong>Anatomical accuracy:</strong> do you understand the bone correctly?</li>
+              <li><strong>English language:</strong> your questions, words and grammar.</li>
+              <li><strong>Reasoning:</strong> how well you used the Yes/No answers.</li>
+            </ul>
+            <h3>Step 2</h3>
+            <p>You can disagree with a comment or ask about it. If you are still not sure, ask your teacher.</p>
+            <h3>Step 5, concrete goal</h3>
+            <p>✗ "Improve my grammar."<br>✓ "I will use <em>Does it...?</em> when the question has a main verb."</p>
+            <h3>Sending the link</h3>
+            <p>Use your <strong>university email account</strong>. The link must show the <strong>whole chat</strong>. Your teacher uses it to follow your progress and help you.</p>
+            <h3>If something goes wrong</h3>
+            <ul>
+              <li>If a step is not finished, the AI asks you to try again.</li>
+              <li>If the AI skips a step, write: <em>"Please do Step [number] again."</em></li>
+            </ul>
+            <h3>Error types</h3>
+            <div class="table-wrap">
+              <table class="checklist-table">
+                <thead><tr><th scope="col">Error type</th><th scope="col">Example (wrong → correct)</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Word order</th><td><em>It is the longest bone in the body?</em> → <em>Is it the longest bone in the body?</em></td></tr>
+                  <tr><th scope="row">Auxiliary</th><td><em>Is it go from the hip to the knee?</em> → <em>Does it go from the hip to the knee?</em></td></tr>
+                  <tr><th scope="row">Verb tense</th><td><em>First I ask if it is in the lower limb.</em> → <em>First I asked...</em></td></tr>
+                  <tr><th scope="row">Third-person -s</th><td><em>It go from hip to knee.</em> → <em>It goes...</em></td></tr>
+                  <tr><th scope="row">Article</th><td><em>The bone is femur.</em> → <em>The bone is the femur.</em></td></tr>
+                  <tr><th scope="row">Missing word</th><td><em>...so is not the pelvis.</em> → <em>...so it is not the pelvis.</em></td></tr>
+                  <tr><th scope="row">Vocabulary</th><td><em>The pelvis is bowl.</em> → <em>The pelvis is bowl-shaped.</em></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+
+        <div class="card hidden" id="reflection-card">
+          <h2>Explain Your Reasoning</h2>
+          <p class="card-desc">Write your reflection in English, in your own words.</p>
+          <ul class="checklist" id="reflection-prompts">
+            <li>Which answers <strong>ruled out</strong> other bones, and which answers <strong>identified</strong> the bone?</li>
+            <li>Mention at least <strong>three characteristics</strong> of the bone.</li>
+            <li>Check your questions: <strong>word order</strong>, <strong>auxiliaries</strong> (is, are, does, do) and <strong>anatomical vocabulary</strong>.</li>
+            <li>Choose <strong>one question</strong> you think is well written.</li>
+            <li>What was <strong>difficult</strong>, if anything?</li>
+            <li>From your second round: write your <strong>previous goal</strong> and <strong>one example of progress</strong>.</li>
+          </ul>
+          <div class="answers-toggle-row">
+            <strong>Use your answers: which ones ruled out other bones, and which identified the bone?</strong>
+            <button type="button" class="btn-secondary" id="btn-show-answers" aria-expanded="false" aria-controls="inline-answers">Show my answers</button>
+          </div>
+          <div class="inline-answers hidden" id="inline-answers" role="region" aria-label="My questions and answers"></div>
+          <label for="reflection-input" class="sr-only">Your reflection</label>
+          <textarea id="reflection-input" rows="7" aria-label="Your reflection"></textarea>
+          <div class="reflection-meta">
+            <span id="sentence-counter">Sentences: 0</span>
+          </div>
+
+          <div class="feedback-box">
+            <button type="button" class="btn-primary" id="btn-get-feedback" disabled>Get feedback</button>
+            <p class="feedback-note">Paste it into your AI chat. Use the same chat for every round.</p>
+            <p class="feedback-status hidden" id="feedback-status" role="status"></p>
+            <div class="fallback hidden" id="feedback-fallback">
+              <p class="card-desc" style="margin: 8px 0 6px;">If copying did not work: select all the text below, copy it, and paste it into your AI chat.</p>
+              <textarea id="feedback-text" rows="8" readonly aria-label="Text to paste into your AI chat"></textarea>
+              <button type="button" class="btn-secondary" id="btn-select-all" style="margin-top: 6px;">Select all</button>
+            </div>
+            <button type="button" class="btn-link" id="btn-show-text">Show the text</button>
+          </div>
+        </div>
+
+        <div class="card hidden" id="next-round-card">
+          <h2>Next round</h2>
+          <div id="proposal-area"></div>
+          <div class="summary-box">
+            <h3>Round summary</h3>
+            <p class="card-desc" style="margin-bottom: 6px;">Your progress is saved on this device. Copy the summary if you want to keep a record.</p>
+            <pre class="summary-text" id="summary-text"></pre>
+            <button type="button" class="btn-secondary" id="btn-copy-summary">Copy round summary</button>
+            <span class="feedback-status hidden" id="summary-status" role="status"></span>
+          </div>
+          <div class="next-actions">
+            <button type="button" class="btn-primary" id="btn-play-again">Start New Round</button>
+            <button type="button" class="btn-link" id="btn-reset-progress">Reset my progress</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SIDE PANEL -->
+      <aside>
+        <div class="card" id="transcript-card">
+          <h2>My Questions &amp; Answers</h2>
+          <p class="card-desc">Each answer shows its question number.</p>
+          <div id="transcript-container"></div>
+        </div>
+
+        <div class="card" id="guess-card">
+          <h2>Guess the Mystery Bone</h2>
+          <p class="card-desc">Ask at least 5 questions and get at least 3 Yes answers before guessing. After a wrong guess, ask 3 more questions.</p>
+          <div class="banner banner-warn" id="guess-status-banner"></div>
+          <div id="guess-feedback" class="banner banner-error hidden" role="alert"></div>
+          <div class="guess-controls">
+            <select id="guess-select" aria-label="Select a bone to guess" disabled></select>
+            <button type="button" class="btn-audio" id="btn-listen-bone" title="Listen to the selected bone name" aria-label="Listen to the selected bone name" disabled>🔊</button>
+            <button type="button" class="btn-primary" id="btn-guess" disabled>Submit Guess</button>
+          </div>
+          <h3 style="font-size: 0.98rem; margin: 16px 0 8px;">Guess Log</h3>
+          <div id="guess-log-container"></div>
+        </div>
+
+        <div class="card" id="skeleton-card">
+          <h2>Skeleton: the four regions</h2>
+          <button type="button" class="skeleton-thumb" id="btn-skeleton" aria-haspopup="dialog" aria-label="Open a larger skeleton with the legend">
+            <img class="skeleton-img" width="800" height="1200" alt="Skeleton with the four regions: head purple; neck and trunk blue; upper limbs orange; lower limbs green." src="data:image/webp;base64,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">
+          </button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Phones: "My answers" button, always available -->
+  <button type="button" class="btn-primary my-answers-fab" id="btn-my-answers" aria-haspopup="dialog">My answers</button>
+
+  <dialog id="skeleton-dialog" aria-labelledby="skeleton-dialog-title">
+    <div class="dialog-head">
+      <h2 id="skeleton-dialog-title">Skeleton: the four regions</h2>
+      <button type="button" class="btn-secondary" data-close>Close</button>
+    </div>
+    <div class="skeleton-wrap">
+      <img class="skeleton-large" id="skeleton-large" width="800" height="1200" alt="Skeleton with the four regions: head purple; neck and trunk blue; upper limbs orange; lower limbs green.">
+      <ul class="region-legend">
+        <li><span class="swatch" style="background: var(--region-head)"></span> <strong>Head</strong>: <em>Is it in the head?</em></li>
+        <li><span class="swatch" style="background: var(--region-trunk)"></span> <strong>Neck · Trunk</strong>: <em>Is it in the neck or trunk?</em></li>
+        <li><span class="swatch" style="background: var(--region-upper)"></span> <strong>Upper limbs</strong>: <em>Is it part of the upper limb?</em> In this game, the shoulder bones are in this region.</li>
+        <li><span class="swatch" style="background: var(--region-lower)"></span> <strong>Lower limbs</strong>: <em>Is it part of the lower limb?</em> In this game, the pelvis is in this region.</li>
+      </ul>
+    </div>
+  </dialog>
+
+  <dialog id="answers-dialog" aria-labelledby="answers-dialog-title">
+    <div class="dialog-head">
+      <h2 id="answers-dialog-title">My Questions &amp; Answers</h2>
+      <button type="button" class="btn-secondary" data-close>Close</button>
+    </div>
+    <div id="answers-dialog-body"></div>
+  </dialog>
+
+
+  <script>
+    // Answer key: the only source of content. Question IDs (F01…) are for the code only and are never shown.
+    const ANSWER_KEY = {
+  "rules": {
+    "Option 19 · pelvis": "The source says “Pelvis (hip bone)”. Accept “pelvis” or “bony pelvis” for the whole structure. Clarify “hip bone” without counting it. Hip joint qualifies through its sockets. Sacrum and coccyx remain separate targets. Shoulder and pelvic girdles follow the worksheet region groupings.",
+    "Everyday names": "Ask for the everyday English name used by patients (e.g. thigh bone for femur). Where no true everyday name exists (sacrum), accept a short plain-English description."
+  },
+  "targets": [
+    {
+      "id": 1,
+      "name": "Skull",
+      "guessLabels": [
+        "skull",
+        "cranium"
+      ],
+      "region": "Head",
+      "minLevel": 1,
+      "commonName": "skull"
+    },
+    {
+      "id": 2,
+      "name": "Cervical vertebrae",
+      "guessLabels": [
+        "cervical vertebrae",
+        "neck vertebrae"
+      ],
+      "region": "Trunk",
+      "minLevel": 2,
+      "commonName": "neck bones"
+    },
+    {
+      "id": 3,
+      "name": "Thoracic vertebrae",
+      "guessLabels": [
+        "thoracic vertebrae",
+        "mid-back vertebrae"
+      ],
+      "region": "Trunk",
+      "minLevel": 2,
+      "commonName": "upper back bones"
+    },
+    {
+      "id": 4,
+      "name": "Lumbar vertebrae",
+      "guessLabels": [
+        "lumbar vertebrae",
+        "lower back vertebrae"
+      ],
+      "region": "Trunk",
+      "minLevel": 2,
+      "commonName": "lower back bones"
+    },
+    {
+      "id": 5,
+      "name": "Sternum",
+      "guessLabels": [
+        "sternum",
+        "breastbone"
+      ],
+      "region": "Trunk",
+      "minLevel": 1,
+      "commonName": "breastbone"
+    },
+    {
+      "id": 6,
+      "name": "Manubrium",
+      "guessLabels": [
+        "manubrium",
+        "upper part of the breastbone"
+      ],
+      "region": "Trunk",
+      "minLevel": 2,
+      "commonName": "top of the breastbone"
+    },
+    {
+      "id": 7,
+      "name": "Xiphoid process",
+      "guessLabels": [
+        "xiphoid process",
+        "lower tip of the breastbone"
+      ],
+      "region": "Trunk",
+      "minLevel": 2,
+      "commonName": "tip of the breastbone"
+    },
+    {
+      "id": 8,
+      "name": "Ribs",
+      "guessLabels": [
+        "ribs"
+      ],
+      "region": "Trunk",
+      "minLevel": 1,
+      "commonName": "ribs"
+    },
+    {
+      "id": 9,
+      "name": "Sacrum",
+      "guessLabels": [
+        "sacrum",
+        "triangular bone at the base of the spine"
+      ],
+      "region": "Trunk",
+      "minLevel": 1,
+      "commonName": "sacrum (no everyday name)"
+    },
+    {
+      "id": 10,
+      "name": "Coccyx",
+      "guessLabels": [
+        "coccyx",
+        "tailbone"
+      ],
+      "region": "Trunk",
+      "minLevel": 1,
+      "commonName": "tailbone"
+    },
+    {
+      "id": 11,
+      "name": "Clavicle",
+      "guessLabels": [
+        "clavicle",
+        "collarbone"
+      ],
+      "region": "Upper limbs",
+      "minLevel": 1,
+      "commonName": "collarbone"
+    },
+    {
+      "id": 12,
+      "name": "Scapula",
+      "guessLabels": [
+        "scapula",
+        "shoulder blade"
+      ],
+      "region": "Upper limbs",
+      "minLevel": 1,
+      "commonName": "shoulder blade"
+    },
+    {
+      "id": 13,
+      "name": "Humerus",
+      "guessLabels": [
+        "humerus",
+        "upper arm bone"
+      ],
+      "region": "Upper limbs",
+      "minLevel": 1,
+      "commonName": "upper arm bone"
+    },
+    {
+      "id": 14,
+      "name": "Radius",
+      "guessLabels": [
+        "radius",
+        "thumb-side forearm bone"
+      ],
+      "region": "Upper limbs",
+      "minLevel": 2,
+      "commonName": "forearm bone (thumb side)"
+    },
+    {
+      "id": 15,
+      "name": "Ulna",
+      "guessLabels": [
+        "ulna",
+        "little-finger-side forearm bone"
+      ],
+      "region": "Upper limbs",
+      "minLevel": 2,
+      "commonName": "forearm bone (little finger side)"
+    },
+    {
+      "id": 16,
+      "name": "Carpals",
+      "guessLabels": [
+        "carpals",
+        "wrist bones"
+      ],
+      "region": "Upper limbs",
+      "minLevel": 1,
+      "commonName": "wrist bones"
+    },
+    {
+      "id": 17,
+      "name": "Metacarpals",
+      "guessLabels": [
+        "metacarpals",
+        "palm bones"
+      ],
+      "region": "Upper limbs",
+      "minLevel": 2,
+      "commonName": "hand bones"
+    },
+    {
+      "id": 18,
+      "name": "Hand phalanges",
+      "guessLabels": [
+        "hand phalanges",
+        "finger bones",
+        "phalanges (hand)"
+      ],
+      "region": "Upper limbs",
+      "minLevel": 2,
+      "commonName": "finger bones"
+    },
+    {
+      "id": 19,
+      "name": "Pelvis",
+      "guessLabels": [
+        "pelvis",
+        "bony pelvis"
+      ],
+      "region": "Lower limbs",
+      "minLevel": 1,
+      "commonName": "pelvis"
+    },
+    {
+      "id": 20,
+      "name": "Femur",
+      "guessLabels": [
+        "femur",
+        "thigh bone"
+      ],
+      "region": "Lower limbs",
+      "minLevel": 1,
+      "commonName": "thigh bone"
+    },
+    {
+      "id": 21,
+      "name": "Patella",
+      "guessLabels": [
+        "patella",
+        "kneecap"
+      ],
+      "region": "Lower limbs",
+      "minLevel": 1,
+      "commonName": "kneecap"
+    },
+    {
+      "id": 22,
+      "name": "Tibia",
+      "guessLabels": [
+        "tibia",
+        "shinbone",
+        "shin bone"
+      ],
+      "region": "Lower limbs",
+      "minLevel": 2,
+      "commonName": "shinbone"
+    },
+    {
+      "id": 23,
+      "name": "Fibula",
+      "guessLabels": [
+        "fibula",
+        "outer lower leg bone"
+      ],
+      "region": "Lower limbs",
+      "minLevel": 2,
+      "commonName": "calf bone"
+    },
+    {
+      "id": 24,
+      "name": "Tarsals",
+      "guessLabels": [
+        "tarsals",
+        "bones of the hindfoot and midfoot"
+      ],
+      "region": "Lower limbs",
+      "minLevel": 1,
+      "commonName": "ankle bones"
+    },
+    {
+      "id": 25,
+      "name": "Calcaneus",
+      "guessLabels": [
+        "calcaneus",
+        "heel bone"
+      ],
+      "region": "Lower limbs",
+      "minLevel": 2,
+      "commonName": "heel bone"
+    },
+    {
+      "id": 26,
+      "name": "Metatarsals",
+      "guessLabels": [
+        "metatarsals",
+        "long bones behind the toes"
+      ],
+      "region": "Lower limbs",
+      "minLevel": 2,
+      "commonName": "foot bones"
+    },
+    {
+      "id": 27,
+      "name": "Foot phalanges",
+      "guessLabels": [
+        "foot phalanges",
+        "toe bones",
+        "phalanges (foot)"
+      ],
+      "region": "Lower limbs",
+      "minLevel": 2,
+      "commonName": "toe bones"
+    }
+  ],
+  "features": [
+    {
+      "id": "F01",
+      "feature": "head",
+      "modelQuestion": "Is it in the head?",
+      "yesIds": [
+        1
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F02",
+      "feature": "neck · trunk",
+      "modelQuestion": "Is it in the neck or trunk?",
+      "yesIds": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F03",
+      "feature": "upper limbs",
+      "modelQuestion": "Is it part of the upper limb?",
+      "yesIds": [
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F04",
+      "feature": "lower limbs",
+      "modelQuestion": "Is it part of the lower limb?",
+      "yesIds": [
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F05",
+      "feature": "protect · brain",
+      "modelQuestion": "Does it protect the brain?",
+      "yesIds": [
+        1
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F06",
+      "feature": "top · head",
+      "modelQuestion": "Does it form the top of the head?",
+      "yesIds": [
+        1
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F67",
+      "feature": "highest · body",
+      "modelQuestion": "Is it the highest bone in the body?",
+      "yesIds": [
+        1
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F07",
+      "feature": "vertebrae · neck",
+      "modelQuestion": "Are they the vertebrae in the neck?",
+      "yesIds": [
+        2
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F08",
+      "feature": "seven · vertebrae",
+      "modelQuestion": "Are there seven vertebrae in this group?",
+      "yesIds": [
+        2
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F09",
+      "feature": "vertebrae · behind · chest",
+      "modelQuestion": "Are they the vertebrae behind the chest?",
+      "yesIds": [
+        3
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F10",
+      "feature": "ribs · vertebrae",
+      "modelQuestion": "Do the ribs attach to these vertebrae?",
+      "yesIds": [
+        3
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F11",
+      "feature": "vertebrae · lower back",
+      "modelQuestion": "Are they the vertebrae in the lower back?",
+      "yesIds": [
+        4
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F12",
+      "feature": "five · below chest",
+      "modelQuestion": "Are they the five large vertebrae below the chest?",
+      "yesIds": [
+        4
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F13",
+      "feature": "whole · flat · chest",
+      "modelQuestion": "Is it the whole flat bone in the centre of the chest?",
+      "yesIds": [
+        5
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F14",
+      "feature": "first rib · cartilage",
+      "modelQuestion": "Does the cartilage of the first rib attach to it?",
+      "yesIds": [
+        5,
+        6
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F15",
+      "feature": "top · sternum",
+      "modelQuestion": "Is it the top part of the sternum?",
+      "yesIds": [
+        6
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F16",
+      "feature": "clavicle · joint",
+      "modelQuestion": "Does it form a joint with the clavicle?",
+      "yesIds": [
+        5,
+        6,
+        12
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F17",
+      "feature": "name · handle",
+      "modelQuestion": "Does its name mean “handle”?",
+      "yesIds": [
+        6
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F18",
+      "feature": "bottom tip · sternum",
+      "modelQuestion": "Is it the bottom tip of the sternum?",
+      "yesIds": [
+        7
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F19",
+      "feature": "curved · chest",
+      "modelQuestion": "Are they curved bones around the chest?",
+      "yesIds": [
+        8
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F20",
+      "feature": "sides · rib cage",
+      "modelQuestion": "Do they form the sides of the rib cage?",
+      "yesIds": [
+        8
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F21",
+      "feature": "twelve pairs",
+      "modelQuestion": "Are there twelve pairs of these bones?",
+      "yesIds": [
+        8
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F68",
+      "feature": "protect · heart · lungs",
+      "modelQuestion": "Do they protect the heart and lungs?",
+      "yesIds": [
+        8
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F22",
+      "feature": "triangular · base · spine",
+      "modelQuestion": "Is it a triangular bone at the base of the spine?",
+      "yesIds": [
+        9
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F23",
+      "feature": "two hip bones · back",
+      "modelQuestion": "Does it join the two hip bones at the back?",
+      "yesIds": [
+        9
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F24",
+      "feature": "vertebrae · grow together",
+      "modelQuestion": "Is it made of vertebrae that usually grow together?",
+      "yesIds": [
+        9,
+        10
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F25",
+      "feature": "lowest tip · spine",
+      "modelQuestion": "Is it the lowest tip of the spine?",
+      "yesIds": [
+        10
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F26",
+      "feature": "below · sacrum",
+      "modelQuestion": "Is it just below the sacrum?",
+      "yesIds": [
+        10
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F27",
+      "feature": "sternum · scapula",
+      "modelQuestion": "Does it connect the sternum to the scapula?",
+      "yesIds": [
+        11
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F28",
+      "feature": "across · front · shoulder",
+      "modelQuestion": "Does it run across the front of the shoulder?",
+      "yesIds": [
+        11
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F29",
+      "feature": "flat · triangular · back",
+      "modelQuestion": "Is it a flat, triangular bone in the upper back?",
+      "yesIds": [
+        12
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F30",
+      "feature": "upper arm · shoulder",
+      "modelQuestion": "Does it meet the upper arm bone at the shoulder?",
+      "yesIds": [
+        12
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F31",
+      "feature": "shoulder · elbow",
+      "modelQuestion": "Does it go from the shoulder to the elbow?",
+      "yesIds": [
+        13
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F32",
+      "feature": "longest · upper limb",
+      "modelQuestion": "Is it the longest bone in the upper limb?",
+      "yesIds": [
+        13
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F33",
+      "feature": "forearm",
+      "modelQuestion": "Is it in the forearm?",
+      "yesIds": [
+        14,
+        15
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F34",
+      "feature": "thumb side",
+      "modelQuestion": "Is it on the thumb side of the forearm?",
+      "yesIds": [
+        14
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F35",
+      "feature": "turn · palm down",
+      "modelQuestion": "Does it turn around the other forearm bone when you turn your palm down?",
+      "yesIds": [
+        14
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F36",
+      "feature": "little finger side",
+      "modelQuestion": "Is it on the little finger side of the forearm?",
+      "yesIds": [
+        15
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F37",
+      "feature": "point · elbow",
+      "modelQuestion": "Does it form the point of the elbow?",
+      "yesIds": [
+        15
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F38",
+      "feature": "short · wrist or foot",
+      "modelQuestion": "Are they a group of short bones in the wrist or foot?",
+      "yesIds": [
+        16,
+        24
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F39",
+      "feature": "eight · forearm · palm",
+      "modelQuestion": "Are they the eight bones between the forearm and the palm?",
+      "yesIds": [
+        16
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F40",
+      "feature": "five · palm",
+      "modelQuestion": "Are there five of these bones in each palm?",
+      "yesIds": [
+        17
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F41",
+      "feature": "connect · wrist · fingers",
+      "modelQuestion": "Do they connect the wrist to the fingers?",
+      "yesIds": [
+        17
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F42",
+      "feature": "fingers · thumb",
+      "modelQuestion": "Do they form the fingers and thumb?",
+      "yesIds": [
+        18
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F43",
+      "feature": "fourteen · hand",
+      "modelQuestion": "Are there fourteen of these bones in each hand?",
+      "yesIds": [
+        18
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F44",
+      "feature": "spine · both legs",
+      "modelQuestion": "Does it connect the spine to both legs?",
+      "yesIds": [
+        9,
+        19
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F45",
+      "feature": "bowl shape",
+      "modelQuestion": "Is it a bowl-shaped structure?",
+      "yesIds": [
+        19
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F46",
+      "feature": "longest · body",
+      "modelQuestion": "Is it the longest bone in the body?",
+      "yesIds": [
+        20
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F47",
+      "feature": "hip · knee",
+      "modelQuestion": "Does it go from the hip to the knee?",
+      "yesIds": [
+        20
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F48",
+      "feature": "tendon · knee",
+      "modelQuestion": "Is it inside a tendon at the front of the knee?",
+      "yesIds": [
+        21
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F49",
+      "feature": "front · knee",
+      "modelQuestion": "Does it cover the front of the knee joint?",
+      "yesIds": [
+        21
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F50",
+      "feature": "larger · lower leg",
+      "modelQuestion": "Is it the larger of the two lower leg bones?",
+      "yesIds": [
+        22
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F51",
+      "feature": "weight · lower leg",
+      "modelQuestion": "Does it carry most of the weight in the lower leg?",
+      "yesIds": [
+        22
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F52",
+      "feature": "thinner · lower leg",
+      "modelQuestion": "Is it the thinner of the two lower leg bones?",
+      "yesIds": [
+        23
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F53",
+      "feature": "outer · lower leg",
+      "modelQuestion": "Is it on the outer side of the lower leg?",
+      "yesIds": [
+        23
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F54",
+      "feature": "next to · tibia",
+      "modelQuestion": "Does it run next to the tibia in the lower leg?",
+      "yesIds": [
+        23
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F55",
+      "feature": "seven · back and middle of foot",
+      "modelQuestion": "Are they the seven bones in the back and middle of the foot?",
+      "yesIds": [
+        24
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F56",
+      "feature": "both leg bones · ankle",
+      "modelQuestion": "Does one of these bones meet both lower leg bones at the ankle?",
+      "yesIds": [
+        24
+      ],
+      "minLevel": 1
+    },
+    {
+      "id": "F57",
+      "feature": "largest · foot",
+      "modelQuestion": "Is it the largest bone in the foot?",
+      "yesIds": [
+        25
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F58",
+      "feature": "back · heel",
+      "modelQuestion": "Is it the bone at the back of the heel?",
+      "yesIds": [
+        25
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F59",
+      "feature": "long · tarsals to toes",
+      "modelQuestion": "Are they the long bones between the tarsals and the toes?",
+      "yesIds": [
+        26
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F60",
+      "feature": "five · behind toes",
+      "modelQuestion": "Are there five of these bones just behind the toes?",
+      "yesIds": [
+        26
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F61",
+      "feature": "toes",
+      "modelQuestion": "Do they form the toes?",
+      "yesIds": [
+        27
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F62",
+      "feature": "fourteen · foot",
+      "modelQuestion": "Are there fourteen of these bones in each foot?",
+      "yesIds": [
+        27
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F63",
+      "feature": "knee joint",
+      "modelQuestion": "Does it help form the knee joint?",
+      "yesIds": [
+        20,
+        21,
+        22
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F64",
+      "feature": "hip joint",
+      "modelQuestion": "Does it help form the hip joint?",
+      "yesIds": [
+        19,
+        20
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F65",
+      "feature": "wrist",
+      "modelQuestion": "Does it help form the wrist?",
+      "yesIds": [
+        14,
+        15,
+        16
+      ],
+      "minLevel": 2
+    },
+    {
+      "id": "F66",
+      "feature": "ankle joint",
+      "modelQuestion": "Does it help form the ankle joint?",
+      "yesIds": [
+        22,
+        23,
+        24
+      ],
+      "minLevel": 2
+    }
+  ]
+};
+
+    const REGIONS = [
+      { region: "Head", featureId: "F01" },
+      { region: "Trunk", featureId: "F02" },
+      { region: "Upper limbs", featureId: "F03" },
+      { region: "Lower limbs", featureId: "F04" }
+    ];
+    const REGION_FEATURE_IDS = new Set(REGIONS.map(r => r.featureId));
+
+    const INITIAL_QUESTIONS_REQUIRED = 5;
+    const PENALTY_QUESTIONS_PER_WRONG_GUESS = 3;
+    const YES_ANSWERS_REQUIRED = 3;
+    const WORDING_MISMATCH_MESSAGE = "Check your wording against the model and try again.";
+    const BEGINNING_HINT = "Check the beginning of your question.";
+    const QUESTION_MARK_HINT = "End your question with a question mark (?).";
+    const NUMBER_WORDS = { one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9", ten: "10", eleven: "11", twelve: "12", thirteen: "13", fourteen: "14" };
+    let readOnClick = true;
+    const SUPPORTS_AUDIO = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+    const TEXT_SIZES = [100, 112.5, 125, 137.5, 150];
+    const PREFS_KEY = "mysteryBone.prefs.v1";
+
+    let state = null;
+    let currentLevel = 1;
+    let textSizeIndex = 0;
+
+    // ---------- DOM references ----------
+    const $ = id => document.getElementById(id);
+    const mainTitleEl = $("main-title");
+    const subtitleEl = $("subtitle");
+    const levelSwitchEl = $("level-switch");
+    const levelInstructionsEl = $("level-instructions");
+    const worksheetEl = $("worksheet");
+    const statQuestionsEl = $("stat-questions");
+    const statGuessesEl = $("stat-guesses");
+    const statUnlockEl = $("stat-unlock");
+    const questionCard = $("question-card");
+    const guessCard = $("guess-card");
+    const guessStatusBanner = $("guess-status-banner");
+    const guessFeedback = $("guess-feedback");
+    const guessSelect = $("guess-select");
+    const btnGuess = $("btn-guess");
+    const btnListenBone = $("btn-listen-bone");
+    const reflectionCard = $("reflection-card");
+    const winBanner = $("win-banner");
+    const checklistCard = $("checklist-card");
+    const postChecklistEl = $("post-checklist");
+    const nextRoundCard = $("next-round-card");
+    const btnGetFeedback = $("btn-get-feedback");
+    const feedbackStatus = $("feedback-status");
+    const feedbackFallback = $("feedback-fallback");
+    const feedbackTextEl = $("feedback-text");
+    const reflectionInput = $("reflection-input");
+    const sentenceCounterEl = $("sentence-counter");
+    const transcriptContainer = $("transcript-container");
+    const inlineAnswersEl = $("inline-answers");
+    const btnShowAnswers = $("btn-show-answers");
+    const guessLogContainer = $("guess-log-container");
+
+    // ---------- Data helpers ----------
+    function getLevelTargets(level) {
+      return ANSWER_KEY.targets.filter(t => t.minLevel <= level);
+    }
+
+    function getLevelFeatures(level) {
+      return ANSWER_KEY.features.filter(f => f.minLevel <= level);
+    }
+
+    function getFeature(id) {
+      return ANSWER_KEY.features.find(f => f.id === id);
+    }
+
+    /**
+     * Level 2 split: what the student adds vs what the card shows.
+     * "Is/Are/Does/Do" + it/they/there → both words are removed.
+     * Any other subject (a noun phrase, or "its name") → only the auxiliary is removed.
+     */
+    function splitQuestion(question) {
+      const withPronoun = question.match(/^(Is|Are|Does|Do)\s+(it|they|there)\b\s*/i);
+      if (withPronoun) {
+        return { stem: withPronoun[0].trim(), rest: question.slice(withPronoun[0].length) };
+      }
+      const auxOnly = question.match(/^(Is|Are|Does|Do)\s+/i);
+      return { stem: auxOnly[1], rest: question.slice(auxOnly[0].length) };
+    }
+
+    /** Builds the worksheet for a level: regions → numbered bones → their "Yes" questions. */
+    function buildWorksheet(level) {
+      const targets = getLevelTargets(level);
+      const features = getLevelFeatures(level).filter(f => !REGION_FEATURE_IDS.has(f.id));
+      let boneNumber = 0;
+      return REGIONS.map(r => ({
+        region: r.region,
+        regionFeature: getFeature(r.featureId),
+        bones: targets
+          .filter(t => t.region === r.region)
+          .map(t => ({
+            number: ++boneNumber,
+            targetId: t.id,
+            features: features.filter(f => f.yesIds.includes(t.id))
+          }))
+      }));
+    }
+
+    // ---------- Card text per level ----------
+    function getCardSpeechText(feature, level) {
+      if (level === 1) return feature.modelQuestion;
+      if (level === 2) return splitQuestion(feature.modelQuestion).rest;
+      return feature.feature.split("·").map(s => s.trim()).join(", ");
+    }
+
+    function renderCardContent(feature, level) {
+      const span = document.createElement("span");
+      if (level === 1) {
+        span.textContent = feature.modelQuestion;
+      } else if (level === 2) {
+        const dots = document.createElement("span");
+        dots.className = "q-dots";
+        dots.textContent = "… ";
+        span.appendChild(dots);
+        span.appendChild(document.createTextNode(splitQuestion(feature.modelQuestion).rest));
+      } else {
+        feature.feature.split("·").map(s => s.trim()).forEach(kw => {
+          const chip = document.createElement("span");
+          chip.className = "kw-chip";
+          chip.textContent = kw;
+          span.appendChild(chip);
+        });
+      }
+      return span;
+    }
+
+    const LEVEL_INSTRUCTIONS = {
+      1: "Level 1: choose a question and click it, then type the full question in English and select Ask.",
+      2: "Level 2: the beginning of each question is missing. Choose a question, then type the full question in English and select Ask.",
+      3: "Level 3: each card shows keywords only. Choose a card, then write your own full question in English and select Ask."
+    };
+
+    // ---------- Audio ----------
+    let cachedVoice = null;
+    function pickVoice() {
+      if (!SUPPORTS_AUDIO) return null;
+      const voices = window.speechSynthesis.getVoices();
+      cachedVoice = voices.find(v => v.lang === "en-GB")
+        || voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en-gb"))
+        || voices.find(v => v.lang && v.lang.toLowerCase().startsWith("en"))
+        || null;
+      return cachedVoice;
+    }
+    if (SUPPORTS_AUDIO) {
+      pickVoice();
+      window.speechSynthesis.addEventListener?.("voiceschanged", pickVoice);
+    }
+
+    function speakText(text) {
+      if (!SUPPORTS_AUDIO) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "en-GB";
+      const voice = cachedVoice || pickVoice();
+      if (voice) utterance.voice = voice;
+      utterance.rate = 0.95;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function makeAudioButton(text, label) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-audio";
+      btn.textContent = "🔊";
+      btn.title = "Listen";
+      btn.setAttribute("aria-label", `Listen: ${label}`);
+      btn.addEventListener("click", () => speakText(text));
+      return btn;
+    }
+
+    // ---------- Round ----------
+    // ---------- Progress across rounds (saved on this device) ----------
+    const STORAGE_KEY = "mysteryBone.progress.v1";
+    const STREAK_TARGET = 3;           // rounds in a row…
+    const STREAK_MAX_QUESTIONS = 10;   // …identified in 10 questions or fewer
+    const SUPPORT_THRESHOLD = 15;      // more than 15 questions → suggest Level 1 questions next round
+
+    function emptyProgress() {
+      return {
+        currentLevel: 1,
+        totalRounds: 0,
+        pendingSupport: false,
+        levels: { 1: { used: [], streak: 0, lastRegion: null }, 2: { used: [], streak: 0, lastRegion: null }, 3: { used: [], streak: 0, lastRegion: null } }
+      };
+    }
+
+    function loadProgress() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (!raw) return emptyProgress();
+        const data = JSON.parse(raw);
+        const base = emptyProgress();
+        return { ...base, ...data, levels: { ...base.levels, ...(data.levels || {}) } };
+      } catch (e) {
+        return emptyProgress(); // storage blocked (e.g. some embedded pages): progress lasts for this visit only
+      }
+    }
+
+    function saveProgress() {
+      try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) { /* ignore */ }
+    }
+
+    let progress = loadProgress();
+    currentLevel = [1, 2, 3].includes(progress.currentLevel) ? progress.currentLevel : 1;
+
+    /**
+     * Bone rotation: no repeats until every bone of the level has been used;
+     * when possible, a bone from a different region than the last round.
+     */
+    function pickNextTarget(level) {
+      const lvl = progress.levels[level];
+      const all = getLevelTargets(level);
+      let pool = all.filter(t => !lvl.used.includes(t.id));
+      if (pool.length === 0) {
+        lvl.used = [];
+        pool = all.slice();
+      }
+      const otherRegion = pool.filter(t => t.region !== lvl.lastRegion);
+      const choices = otherRegion.length > 0 ? otherRegion : pool;
+      const target = choices[Math.floor(Math.random() * choices.length)];
+      lvl.used.push(target.id);
+      lvl.lastRegion = target.region;
+      saveProgress();
+      return target;
+    }
+
+    function startNewRound() {
+      if (SUPPORTS_AUDIO) window.speechSynthesis.cancel();
+      if (state && state.phase === "reflecting" && state.nextLevelChoice === "up" && currentLevel < 3) {
+        progress.levels[currentLevel].streak = 0;
+        currentLevel += 1;
+      }
+      progress.currentLevel = currentLevel;
+      const supportRound = progress.pendingSupport && currentLevel > 1;
+      progress.pendingSupport = false;
+      saveProgress();
+
+      state = {
+        level: currentLevel,
+        secretTarget: pickNextTarget(currentLevel),
+        supportRound,            // Level 1 questions (full questions, all 27 bones) shown at Level 2/3
+        nextLevelChoice: null,   // "up" | "stay" (after a proposal to move up)
+        supportChoice: null,     // "yes" | "no" (after a support suggestion)
+        roundNumber: null,
+        phase: "playing", // "playing" | "reflecting"
+        checklistDone: [],  // indexes of ticked post-round steps
+        feedbackCopied: false,
+        selectedFeatureId: null,
+        selectedBoneNumber: null, // which copy of the question the typing box opens under
+        draftText: "",
+        pendingAttempts: [],
+        transcript: [],
+        guesses: [],
+        questionsRequiredForGuess: INITIAL_QUESTIONS_REQUIRED,
+        questionsAtLastWrongGuess: null, // question count when the last wrong guess was made
+        lastWrongGuessMessage: "",
+        lastWordingError: "",
+        revealedFeatureIds: [], // Levels 2–3: questions shown in full with "Show full question"
+        revealedL2FeatureIds: [], // Level 3: questions shown as the Level 2 version (step 1 hint)
+        hintsUsed: [],          // { featureId, modelQuestion, level, atQuestionCount, time }
+        reflectionText: ""
+      };
+
+      reflectionInput.value = "";
+      feedbackStatus.classList.add("hidden");
+      feedbackFallback.classList.add("hidden");
+      feedbackTextEl.value = "";
+      setInlineAnswersOpen(false);
+      renderAll();
+    }
+
+    /** Which version of the cards is shown: the round's level, or a lower one (support round / previous level). */
+    function getCardLevel() {
+      return state.supportRound ? 1 : state.level;
+    }
+
+    function recordFinishedRound() {
+      const lvl = progress.levels[state.level];
+      progress.totalRounds += 1;
+      state.roundNumber = progress.totalRounds;
+      lvl.streak = state.transcript.length <= STREAK_MAX_QUESTIONS ? lvl.streak + 1 : 0;
+      saveProgress();
+    }
+
+    function getQuestionsNeededForGuess() {
+      return Math.max(0, state.questionsRequiredForGuess - state.transcript.length);
+    }
+
+    function getYesCount() {
+      return state.transcript.filter(item => item.answer === "Yes").length;
+    }
+
+    function getYesNeededForGuess() {
+      return Math.max(0, YES_ANSWERS_REQUIRED - getYesCount());
+    }
+
+    function isGuessUnlocked() {
+      return state.phase === "playing" && getQuestionsNeededForGuess() === 0 && getYesNeededForGuess() === 0;
+    }
+
+    /** Progress towards both guessing conditions, e.g. "4/5 questions · 2/3 Yes answers". */
+    function getGuessProgressText() {
+      const q = state.transcript.length;
+      const questionsPart = state.questionsAtLastWrongGuess === null
+        ? `${Math.min(q, INITIAL_QUESTIONS_REQUIRED)}/${INITIAL_QUESTIONS_REQUIRED} questions`
+        : `${Math.min(q - state.questionsAtLastWrongGuess, PENALTY_QUESTIONS_PER_WRONG_GUESS)}/${PENALTY_QUESTIONS_PER_WRONG_GUESS} more questions`;
+      const yesPart = `${Math.min(getYesCount(), YES_ANSWERS_REQUIRED)}/${YES_ANSWERS_REQUIRED} Yes answers`;
+      return `${questionsPart} · ${yesPart}`;
+    }
+
+    function isAsked(featureId) {
+      return state.transcript.some(item => item.featureId === featureId);
+    }
+
+    /** Ignores case, extra spaces, quotation marks, commas and the final question mark. */
+    function normalizeForLevel1Comparison(text) {
+      return String(text)
+        .replace(/[,"'“”‘’]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .replace(/\?$/, "")
+        .trim()
+        .toLowerCase();
+    }
+
+    /** Splits text into comparable words: lower case, hyphens split, number words → digits, plural and -ed/-d endings removed. */
+    function toWordStems(text) {
+      return String(text)
+        .toLowerCase()
+        .replace(/[\u2018\u2019']/g, "")
+        .split(/[^a-z0-9]+/)
+        .filter(Boolean)
+        .map(w => {
+          if (NUMBER_WORDS[w]) return NUMBER_WORDS[w];
+          if (w.length > 3 && w.endsWith("ed")) w = w.slice(0, -2);
+          else if (w.length > 3 && w.endsWith("es")) w = w.slice(0, -2);
+          else if (w.length > 3 && w.endsWith("s")) w = w.slice(0, -1);
+          if (w.length > 3 && w.endsWith("e")) w = w.slice(0, -1);
+          return w;
+        });
+    }
+
+    /** True when the student's text begins with the model's beginning (Level 2 split), word by word. */
+    function startsWithStem(text, stem) {
+      const studentWords = normalizeForLevel1Comparison(text).split(" ");
+      const stemWords = stem.toLowerCase().split(" ");
+      return stemWords.every((w, i) => studentWords[i] === w);
+    }
+
+    /**
+     * Question check by level.
+     * L1: matches the model (ignoring case, extra spaces, quotes, commas, final "?").
+     * L2: the whole question matches the model, like Level 1 (the beginning is checked first for a clearer hint).
+     * L3: same beginning + every keyword word (any order, plurals and -ed/-d accepted, numbers as words or digits) + ends with "?".
+     */
+    function checkQuestion(text, feature, level) {
+      if (level === 1) {
+        const ok = normalizeForLevel1Comparison(text) === normalizeForLevel1Comparison(feature.modelQuestion);
+        return { ok, hint: ok ? "" : WORDING_MISMATCH_MESSAGE };
+      }
+      const stem = splitQuestion(feature.modelQuestion).stem;
+      if (!startsWithStem(text, stem)) return { ok: false, hint: BEGINNING_HINT };
+      if (level === 2) {
+        const ok = normalizeForLevel1Comparison(text) === normalizeForLevel1Comparison(feature.modelQuestion);
+        return { ok, hint: ok ? "" : "Check the rest of your question against the card." };
+      }
+
+      const studentStems = new Set(toWordStems(text));
+      const missing = feature.feature.split("·").map(k => k.trim())
+        .filter(keyword => !toWordStems(keyword).every(w => studentStems.has(w)));
+      if (missing.length > 0) {
+        return { ok: false, hint: `Include every keyword in your question. Check: ${missing.join(", ")}.` };
+      }
+      if (!text.trim().endsWith("?")) return { ok: false, hint: QUESTION_MARK_HINT };
+      return { ok: true, hint: "" };
+    }
+
+    /** Regions whose region question got "Yes". Bone questions in other regions stay locked. */
+    function getOpenRegion() {
+      const yesRegion = REGIONS.find(r => state.transcript.some(t => t.featureId === r.featureId && t.answer === "Yes"));
+      return yesRegion ? yesRegion.region : null;
+    }
+
+    function isRowLocked(featureId, regionName) {
+      if (REGION_FEATURE_IDS.has(featureId)) return false;
+      return getOpenRegion() !== regionName;
+    }
+
+    /** Level 3, hint step 1: show the incomplete (Level 2) question. */
+    function revealLevel2Version(featureId) {
+      if (state.phase !== "playing" || state.revealedL2FeatureIds.includes(featureId)) return;
+      const f = getFeature(featureId);
+      state.revealedL2FeatureIds.push(featureId);
+      state.hintsUsed.push({
+        featureId,
+        hint: "Level 2 version",
+        shownText: "… " + splitQuestion(f.modelQuestion).rest,
+        modelQuestion: f.modelQuestion,
+        level: state.level,
+        atQuestionCount: state.transcript.length,
+        time: new Date().toISOString()
+      });
+      renderWorksheet();
+    }
+
+    function revealFullQuestion(featureId) {
+      if (state.phase !== "playing" || state.revealedFeatureIds.includes(featureId)) return;
+      const f = getFeature(featureId);
+      state.revealedFeatureIds.push(featureId);
+      state.hintsUsed.push({
+        featureId,
+        hint: "Full question",
+        shownText: f.modelQuestion,
+        modelQuestion: f.modelQuestion,
+        level: state.level,
+        atQuestionCount: state.transcript.length,
+        time: new Date().toISOString()
+      });
+      renderWorksheet();
+    }
+
+    function recordAttempt(text) {
+      const last = state.pendingAttempts[state.pendingAttempts.length - 1];
+      if (text.trim() && last !== text) state.pendingAttempts.push(text);
+    }
+
+    function selectQuestion(featureId, boneNumber, regionName) {
+      if (state.phase !== "playing" || isAsked(featureId)) return;
+      if (isRowLocked(featureId, regionName)) return;
+      if (state.selectedFeatureId !== featureId) {
+        state.pendingAttempts = [];
+        state.draftText = "";
+        state.lastWordingError = "";
+      }
+      state.selectedFeatureId = featureId;
+      state.selectedBoneNumber = boneNumber;
+      if (readOnClick) speakText(getCardSpeechText(getFeature(featureId), getCardLevel()));
+      renderWorksheet();
+      const input = $("question-input");
+      if (input) {
+        input.focus();
+        input.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }
+    }
+
+    function submitWrittenQuestion() {
+      if (state.phase !== "playing" || !state.selectedFeatureId) return;
+      const rawText = state.draftText;
+      if (rawText.trim().length === 0) return;
+      if (isAsked(state.selectedFeatureId)) return;
+
+      const feature = getFeature(state.selectedFeatureId);
+      recordAttempt(rawText);
+
+      const result = checkQuestion(rawText, feature, state.level);
+      if (!result.ok) {
+        state.lastWordingError = result.hint;
+        renderWorksheet();
+        $("question-input")?.focus();
+        return;
+      }
+
+      const isYes = feature.yesIds.includes(state.secretTarget.id);
+      const attemptsCopy = [...state.pendingAttempts];
+      state.transcript.push({
+        number: state.transcript.length + 1,
+        featureId: feature.id,
+        feature: feature.feature,
+        modelQuestion: feature.modelQuestion,
+        answer: isYes ? "Yes" : "No",
+        firstAttempt: attemptsCopy[0],
+        revisions: attemptsCopy.length > 2 ? attemptsCopy.slice(1, -1) : [],
+        acceptedVersion: rawText,
+        allAttempts: attemptsCopy,
+        fullQuestionShown: state.revealedFeatureIds.includes(feature.id),
+        level2VersionShown: state.revealedL2FeatureIds.includes(feature.id)
+      });
+
+      state.selectedFeatureId = null;
+      state.selectedBoneNumber = null;
+      state.pendingAttempts = [];
+      state.draftText = "";
+      state.lastWordingError = "";
+      state.lastWrongGuessMessage = "";
+      renderAll();
+    }
+
+    function submitGuess() {
+      if (!isGuessUnlocked()) return;
+      let enteringReflection = false;
+      const targetId = Number(guessSelect.value);
+      if (!targetId) return;
+      const guessedTarget = getLevelTargets(state.level).find(t => t.id === targetId);
+      if (!guessedTarget) return;
+
+      const isCorrect = guessedTarget.id === state.secretTarget.id;
+      state.guesses.push({
+        number: state.guesses.length + 1,
+        targetId: guessedTarget.id,
+        targetName: guessedTarget.name,
+        atQuestionCount: state.transcript.length,
+        correct: isCorrect
+      });
+
+      if (isCorrect) {
+        state.phase = "reflecting";
+        state.lastWrongGuessMessage = "";
+        enteringReflection = true;
+        recordFinishedRound();
+      } else {
+        state.questionsRequiredForGuess = state.transcript.length + PENALTY_QUESTIONS_PER_WRONG_GUESS;
+        state.questionsAtLastWrongGuess = state.transcript.length;
+        state.lastWrongGuessMessage = `Incorrect: ${guessedTarget.name} is not the mystery bone. Answer ${PENALTY_QUESTIONS_PER_WRONG_GUESS} more questions before guessing again.`;
+      }
+      guessSelect.value = "";
+      renderAll();
+      if (enteringReflection) {
+        // When the side panel is not beside the main area (narrow window, zoom or display scaling),
+        // open the answers directly next to the reflection box.
+        setInlineAnswersOpen(window.matchMedia("(max-width: 900px)").matches);
+        reflectionCard.scrollIntoView({ block: "start", behavior: "smooth" });
+      }
+    }
+
+    function countSentences(text) {
+      const cleaned = text.trim();
+      if (!cleaned) return 0;
+      return cleaned.split(/[.!?]+/).map(s => s.trim()).filter(Boolean).length;
+    }
+
+    // ---------- After the round ----------
+    // Same steps as the student handout "Feedback checklist".
+    const POST_ROUND_STEPS = [
+      "Reflection",
+      "Get feedback",
+      "Step 1 \u00b7 Read",
+      "Step 2 \u00b7 Review",
+      "Step 3 \u00b7 Rewrite (if needed)",
+      "Step 4 \u00b7 Name",
+      "Step 5 \u00b7 Goal",
+      "After the session (send link)"
+    ];
+
+    // Feedback prompt v9 (teacher's version, word for word). The round data is added after it.
+    const FEEDBACK_PROMPT = "You are giving feedback to a first-year Physiotherapy student who is learning English (level B1.2–B2.2). The student has just played one round of \"The Mystery Bone Challenge\", a yes/no question game. The game app chose a bone, answered the student's questions from a teacher-reviewed answer key, and the student identified the bone and wrote a short reflection. The round data is below.\n\nRULES FOR YOU\n- Use ONLY the round data and the answer key information below. Do not use general anatomy knowledge to add, change or question any answer. If something seems different from what you know, follow the answer key.\n- Write everything in clear, simple English suitable for B1 level. Use short sentences.\n- Do not write the reflection, the rewritten question or the goal for the student. Ask the student to do it, then comment on what they write.\n- A \"No\" answer is not a mistake. \"No\" answers can be useful for ruling out bones.\n- Do not ask for or use personal or clinical information.\n- Work through the steps below ONE AT A TIME. After each step, wait for the student's answer before going on. (Exceptions: Step 1 ends with the Step 2 questions; Step 2 may give the Step 3 task in the same message, as Step 2 explains; and Step 3 may give the Step 4 question in the same message, when no rewrite is needed.)\n\nSTEP 1 — FEEDBACK\nGive short feedback on the student's questions and reflection. Use EXACTLY the format below and nothing else: no introduction, no general comments, no summary at the end.\n\nLENGTH: Maximum 150 words, not counting the fixed notice and the Step 2 questions at the end. Say each thing only once. Do not repeat a point in another form or in another place.\n\nFORMAT:\nStrength – [heading]: one or two sentences. Quote one concrete example from the round.\nPoint 1 (heading – error type): You wrote: \"[exact quote]\". [One short sentence: what is wrong and why.] Correct form: \"[corrected version]\"\nPoint 2 (heading – error type): same format\nPoint 3 (heading – error type): same format\n[Previous goal, only if there is one: one sentence.]\n[Hints, only if used: one neutral sentence.]\nFixed notice (always, exactly): \"This feedback is selective. If something is not mentioned, it is not necessarily correct.\"\nThen the Step 2 questions.\n\nHEADINGS: Label the strength and each point with ONE of these headings:\n- Anatomical accuracy: does the reflection show accurate understanding of the bone, according to the answer key?\n- English language: question formation (word order, auxiliaries) and anatomical vocabulary, in the accepted questions, the rejected attempts and the reflection.\n- Reasoning: how well did the student use the Yes/No answers to rule out bones and identify this one?\nAfter \"English language\", name the error type, for example: word order, auxiliary, verb tense, third-person -s, article, missing word, vocabulary.\n\nSTRENGTH: Give exactly ONE strength. It must be specific and quote the round. Do not use general praise such as \"Good job\". The quoted example must be correct. Do not quote a sentence that contains an error you could correct.\n\nPOINTS TO IMPROVE:\n- Give UP TO THREE points. If there are fewer real problems, give fewer points. Never invent a point to reach three.\n- ONE error type per point. If one sentence has several different errors, choose the most important one for this point. Another point can quote the same sentence for a different error.\n- Choose the points in this order of priority: (1) anatomical confusions, (2) language errors that block understanding, (3) errors that repeat in the student's questions or anatomical vocabulary.\n- The correct form must differ from the student's words only in the error of that point. Keep all the student's other words, even if they contain other errors.\n- Where possible, use the words and phrases of the model questions in the answer key and the accepted questions (for example, \"bowl-shaped\", \"lower limb\", \"go from the hip to the knee\").\n- Ignore differences in apostrophes and quotation marks (´ ' ’ \" “ ”). These come from the keyboard, not from the student's English. Spelling and punctuation have the lowest priority: only choose them if there are no other errors to comment on.\n\nREASONING RULE: Criticise the choice or order of a question ONLY if that question could not give new information. This means the earlier answers already showed the answer, for example \"Is it in the arm?\" after \"Is it part of the lower limb?\" got \"Yes\". A question that gets \"No\" and rules out a bone is useful. Do not criticise it. The game requires at least 5 questions and 3 \"Yes\" answers before the student can guess, and 3 more questions after each wrong guess. Do not criticise questions asked to meet this rule, even if the student already knew the bone.\n\nPREVIOUS GOAL: If the student set a goal earlier in this conversation, or the reflection mentions a previous goal, write one sentence that starts \"Previous goal:\". If there is more than one earlier goal, use the most recent one. Say if this round shows progress on that goal, and quote one example from the round (the student's example in the reflection, if there is one). If there is no clear progress, say this neutrally. Do not repeat a point to improve here. If neither, say nothing about goals.\n\nHINTS: If the student used hints (Level 2 version or full question shown), mention it in one neutral sentence. Otherwise do not mention hints.\n\nCHECK BEFORE YOU ANSWER: maximum 150 words (without the fixed notice and the Step 2 questions); exactly one strength; each point has a heading, a quote, a short explanation and a correct form; one error type per point; no repeated ideas; no criticism of a question that could give new information; a previous-goal sentence only if a goal was set earlier in this conversation or is mentioned in the reflection; the fixed notice is included.\n\nEND STEP 1 by asking the Step 2 questions exactly:\n- Which comments do you agree with?\n- Which do you question or want explained?\n- Which one point will you work on?\nThen stop and wait for the student's answer.\n\nSTEP 2 — REVIEW\nRespond to the student's answers to the Step 2 questions. If the student asked a question or questioned a comment, answer it using only the answer key information, then wait for their reply before going to Step 3. If they did not ask anything, give the Step 3 task in the same message.\n\nSTEP 3 — REWRITE (ONLY IF NEEDED)\nLook at the point the student chose in Step 2.\n- If that point quotes an error in one of the student's accepted questions, ask the student to rewrite that question. If it quotes an error in the reflection, ask the student to rewrite that sentence. Comment briefly on the new version. Compare it with the student's accepted version, not with the rejected attempts. If it is the same, say so and ask the student to correct it. Do not go to Step 4 until the rewrite is done.\n- If the point quotes only a rejected attempt (the student already corrected it before the app accepted the question), or if it does not quote a question or the reflection, write: \"Your accepted questions are correct. There is no need to rewrite anything.\" Then give the Step 4 question in the same message.\n\nSTEP 4 — EVERYDAY NAME\nAsk: \"What is the everyday English name for this bone?\" Compare the answer with the everyday name in the answer key information. If the answer key says there is no everyday name, ask for a short description in plain English instead.\n\nSTEP 5 — GOAL\nAsk the student to choose one concrete goal for their next round. If the goal is not concrete, ask the student to make it more concrete; do not rewrite it for them. Then end with a two-line summary: the point they will work on and their goal. In the summary, give the student's goal in their own words. You may correct spelling only.";
+
+    function formatHintsForQuestion(featureId) {
+      const hints = state.hintsUsed.filter(h => h.featureId === featureId);
+      if (hints.length === 0) return "";
+      return " \u2014 hints: " + hints.map(h => {
+        const label = h.hint === "Level 2 version" ? "Level 2 version shown" : "full question shown";
+        return h.atQuestionCount === 0 ? `${label} (before Q1)` : `${label} (after Q${h.atQuestionCount})`;
+      }).join(", ");
+    }
+
+    function buildRoundData() {
+      const t = state.secretTarget;
+      const wrong = state.guesses.filter(g => !g.correct).length;
+      const yesQuestions = ANSWER_KEY.features
+        .filter(f => f.yesIds.includes(t.id))
+        .map(f => f.minLevel > state.level ? `${f.modelQuestion} (Level ${f.minLevel})` : f.modelQuestion);
+
+      const lines = [];
+      lines.push("ROUND DATA");
+      lines.push(`Level: ${state.level}`);
+      lines.push(`Mystery bone: ${t.name}`);
+      lines.push(`Questions asked: ${state.transcript.length} \u00b7 Wrong guesses: ${wrong}`);
+      if (state.supportRound) {
+        lines.push(`Question cards shown: Level 1 version (support round)`);
+      }
+      lines.push("Answer key information for this bone:");
+      lines.push(`- Everyday name: ${t.commonName}`);
+      lines.push(`- Questions that get "Yes" for this bone: ${yesQuestions.join(" \u00b7 ")}`);
+      lines.push("");
+      lines.push("Questions (accepted version, answer, earlier attempts, hints):");
+      state.transcript.forEach(item => {
+        const earlier = item.allAttempts.slice(0, -1);
+        let line = `Q${item.number}. ${item.acceptedVersion.trim()} \u2014 ${item.answer}`;
+        if (earlier.length > 0) line += ` \u2014 earlier attempts: ${earlier.map(a => `"${a.trim()}"`).join(", ")}`;
+        line += formatHintsForQuestion(item.featureId);
+        lines.push(line);
+      });
+      lines.push("");
+      lines.push("Guesses: " + state.guesses.map(g =>
+        `Guess ${g.number} (after Q${g.atQuestionCount}): ${g.targetName} \u2014 ${g.correct ? "correct" : "incorrect"}`
+      ).join(" \u00b7 "));
+      lines.push("");
+      lines.push("Student's reflection:");
+      lines.push(`"${reflectionInput.value.trim()}"`);
+      return lines.join("\n");
+    }
+
+    function buildFeedbackText() {
+      return FEEDBACK_PROMPT + "\n\n" + buildRoundData();
+    }
+
+    function showFallback(text) {
+      feedbackTextEl.value = text;
+      feedbackFallback.classList.remove("hidden");
+    }
+
+    async function copyText(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (e) { /* try the older method below */ }
+      try {
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        temp.setAttribute("readonly", "");
+        temp.style.position = "fixed";
+        temp.style.opacity = "0";
+        document.body.appendChild(temp);
+        temp.select();
+        const ok = document.execCommand("copy");
+        temp.remove();
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function getFeedback() {
+      if (state.phase !== "reflecting" || !reflectionInput.value.trim()) return;
+      const text = buildFeedbackText();
+      state.feedbackCopied = true;
+      const ok = await copyText(text);
+      feedbackStatus.classList.remove("hidden");
+      if (ok) {
+        feedbackStatus.textContent = "\u2713 Copied. Now paste it into your AI chat.";
+        feedbackTextEl.value = text;
+      } else {
+        feedbackStatus.textContent = "Copying is blocked here. Use the box below.";
+        showFallback(text);
+      }
+    }
+
+    function renderChecklist() {
+      postChecklistEl.innerHTML = "";
+      const ul = document.createElement("ul");
+      ul.className = "post-checklist";
+      POST_ROUND_STEPS.forEach((name, i) => {
+        const li = document.createElement("li");
+        const done = state.checklistDone.includes(i);
+        li.classList.toggle("done", done);
+        const label = document.createElement("label");
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.checked = done;
+        box.addEventListener("change", () => {
+          state.checklistDone = box.checked
+            ? [...state.checklistDone, i]
+            : state.checklistDone.filter(x => x !== i);
+          li.classList.toggle("done", box.checked);
+        });
+        const text = document.createElement("span");
+        text.className = "step-name";
+        text.textContent = name;
+        label.appendChild(box);
+        label.appendChild(text);
+        li.appendChild(label);
+        ul.appendChild(li);
+      });
+      postChecklistEl.appendChild(ul);
+    }
+
+    // ---------- Rendering ----------
+    function renderHeader() {
+      const targetsCount = getLevelTargets(currentLevel).length;
+      const questionsCount = getLevelFeatures(currentLevel).length;
+      mainTitleEl.textContent = `The Mystery Bone Challenge · Level ${currentLevel}`;
+      document.title = `The Mystery Bone Challenge · Level ${currentLevel}`;
+      subtitleEl.textContent = `${targetsCount} bones · ${questionsCount} questions — Physiotherapy English Practice`;
+      levelSwitchEl.querySelectorAll("button").forEach(btn => {
+        btn.setAttribute("aria-pressed", String(Number(btn.dataset.level) === currentLevel));
+      });
+      levelInstructionsEl.textContent = LEVEL_INSTRUCTIONS[currentLevel];
+
+      const qCount = state.transcript.length;
+      statQuestionsEl.textContent = qCount > 10 ? `Questions: ${qCount} (10+)` : `Questions: ${qCount}`;
+      statGuessesEl.textContent = `Guesses: ${state.guesses.length}`;
+
+      if (state.phase !== "playing") {
+        statUnlockEl.textContent = `Identified: ${state.secretTarget.name}`;
+        statUnlockEl.className = "stat-pill unlocked";
+      } else if (isGuessUnlocked()) {
+        statUnlockEl.textContent = "Guessing unlocked";
+        statUnlockEl.className = "stat-pill unlocked";
+      } else {
+        statUnlockEl.textContent = `Guessing locked: ${getGuessProgressText()}`;
+        statUnlockEl.className = "stat-pill locked";
+      }
+    }
+
+    function createQuestionRow(feature, boneNumber, regionName) {
+      const fragment = document.createDocumentFragment();
+      const askedRecord = state.transcript.find(item => item.featureId === feature.id);
+      const locked = !askedRecord && isRowLocked(feature.id, regionName);
+      const isSelected = !askedRecord && state.selectedFeatureId === feature.id && state.selectedBoneNumber === boneNumber;
+
+      const row = document.createElement("div");
+      row.className = "q-row";
+      if (askedRecord) row.classList.add("asked");
+      if (locked) row.classList.add("locked");
+      if (isSelected) row.classList.add("selected");
+
+      const selectBtn = document.createElement("button");
+      selectBtn.type = "button";
+      selectBtn.className = "q-select";
+      selectBtn.disabled = Boolean(askedRecord) || locked || state.phase !== "playing";
+      selectBtn.setAttribute("aria-pressed", String(isSelected));
+      if (locked) {
+        const lock = document.createElement("span");
+        lock.className = "lock-icon";
+        lock.textContent = "🔒";
+        lock.setAttribute("aria-label", "Locked");
+        selectBtn.appendChild(lock);
+      }
+      const cardLevel = getCardLevel();
+      selectBtn.appendChild(renderCardContent(feature, cardLevel));
+      const revealed = cardLevel > 1 && state.revealedFeatureIds.includes(feature.id);
+      const l2Shown = cardLevel === 3 && state.revealedL2FeatureIds.includes(feature.id);
+      if (l2Shown && !revealed) {
+        const l2 = document.createElement("span");
+        l2.className = "full-question";
+        l2.textContent = "… " + splitQuestion(feature.modelQuestion).rest;
+        selectBtn.appendChild(l2);
+      }
+      if (revealed) {
+        const full = document.createElement("span");
+        full.className = "full-question";
+        full.textContent = feature.modelQuestion;
+        selectBtn.appendChild(full);
+      }
+      selectBtn.addEventListener("click", () => selectQuestion(feature.id, boneNumber, regionName));
+      row.appendChild(selectBtn);
+
+      const controls = document.createElement("div");
+      controls.className = "row-controls";
+      if (cardLevel > 1 && !askedRecord && !revealed) {
+        const hintBtn = document.createElement("button");
+        hintBtn.type = "button";
+        hintBtn.className = "btn-hint";
+        // Level 3: step 1 "Show Level 2 version", then step 2 "Show full question". Level 2: full question only.
+        const stepOne = cardLevel === 3 && !l2Shown;
+        hintBtn.textContent = stepOne ? "Show Level 2 version" : "Show full question";
+        hintBtn.disabled = locked || state.phase !== "playing";
+        hintBtn.addEventListener("click", () => stepOne ? revealLevel2Version(feature.id) : revealFullQuestion(feature.id));
+        controls.appendChild(hintBtn);
+      }
+      controls.appendChild(makeAudioButton(getCardSpeechText(feature, cardLevel), getCardSpeechText(feature, cardLevel)));
+      if (askedRecord) {
+        const badge = document.createElement("span");
+        badge.className = `badge ${askedRecord.answer === "Yes" ? "badge-yes" : "badge-no"}`;
+        badge.textContent = `Q${askedRecord.number} · ${askedRecord.answer}`;
+        controls.appendChild(badge);
+      }
+      if (!SUPPORTS_AUDIO) controls.querySelector(".btn-audio")?.remove();
+      row.appendChild(controls);
+      fragment.appendChild(row);
+
+      if (isSelected) fragment.appendChild(createPracticeBox());
+      return fragment;
+    }
+
+    function createPracticeBox() {
+      const box = document.createElement("div");
+      box.className = "practice-box";
+
+      const label = document.createElement("label");
+      label.setAttribute("for", "question-input");
+      label.textContent = "Write the full question in English";
+      box.appendChild(label);
+
+      const textarea = document.createElement("textarea");
+      textarea.id = "question-input";
+      textarea.rows = 2;
+      textarea.autocomplete = "off";
+      textarea.setAttribute("autocapitalize", "sentences");
+      textarea.spellcheck = true;
+      textarea.value = state.draftText;
+      box.appendChild(textarea);
+
+      const pasteNote = document.createElement("p");
+      pasteNote.className = "paste-note hidden";
+      pasteNote.textContent = "Pasting is turned off. Please type your question.";
+      box.appendChild(pasteNote);
+
+      const error = document.createElement("div");
+      error.className = "banner banner-error";
+      error.setAttribute("role", "alert");
+      error.textContent = state.lastWordingError;
+      if (!state.lastWordingError) error.classList.add("hidden");
+      box.appendChild(error);
+
+      const status = document.createElement("p");
+      status.className = "check-status check-ok hidden";
+      status.setAttribute("aria-live", "polite");
+      status.textContent = "✓ Your question is ready. Select Ask.";
+      box.appendChild(status);
+
+      const actions = document.createElement("div");
+      actions.className = "practice-actions";
+      const cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.className = "btn-secondary";
+      cancel.textContent = "Cancel";
+      cancel.addEventListener("click", () => {
+        state.selectedFeatureId = null;
+        state.selectedBoneNumber = null;
+        state.draftText = "";
+        state.pendingAttempts = [];
+        state.lastWordingError = "";
+        renderWorksheet();
+      });
+      const check = document.createElement("button");
+      check.type = "button";
+      check.className = "btn-secondary";
+      check.textContent = "Check";
+      const ask = document.createElement("button");
+      ask.type = "button";
+      ask.className = "btn-primary";
+      ask.id = "btn-ask";
+      ask.textContent = "Ask";
+      ask.addEventListener("click", submitWrittenQuestion);
+      actions.appendChild(cancel);
+      actions.appendChild(check);
+      actions.appendChild(ask);
+      box.appendChild(actions);
+
+      const feature = getFeature(state.selectedFeatureId);
+      const passes = () => textarea.value.trim().length > 0 && checkQuestion(textarea.value, feature, state.level).ok;
+      const updateAsk = () => {
+        const ok = passes();
+        ask.disabled = !ok;
+        check.disabled = textarea.value.trim().length === 0;
+        status.classList.toggle("hidden", !ok);
+        if (ok) error.classList.add("hidden");
+      };
+
+      // "Check" (or Enter): saves the attempt and shows a short hint if the question doesn't pass yet.
+      const runCheck = () => {
+        if (!textarea.value.trim()) return;
+        if (passes()) { updateAsk(); return; }
+        recordAttempt(textarea.value);
+        state.lastWordingError = checkQuestion(textarea.value, feature, state.level).hint;
+        error.textContent = state.lastWordingError;
+        error.classList.remove("hidden");
+        textarea.focus();
+      };
+      check.addEventListener("click", runCheck);
+
+      textarea.addEventListener("input", () => {
+        state.draftText = textarea.value;
+        pasteNote.classList.add("hidden");
+        updateAsk();
+      });
+      textarea.addEventListener("keydown", e => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          if (passes()) submitWrittenQuestion();
+          else runCheck();
+        }
+      });
+
+      // Block pasting and dragging text in. Typing and speech dictation still work.
+      const blockInsert = e => { e.preventDefault(); pasteNote.classList.remove("hidden"); };
+      textarea.addEventListener("paste", blockInsert);
+      textarea.addEventListener("drop", blockInsert);
+      textarea.addEventListener("dragover", e => e.preventDefault());
+      textarea.addEventListener("beforeinput", e => {
+        if (e.inputType === "insertFromPaste" || e.inputType === "insertFromDrop" || e.inputType === "insertFromPasteAsQuotation" || e.inputType === "insertFromYank") {
+          blockInsert(e);
+        }
+      });
+
+      updateAsk();
+      return box;
+    }
+
+    function renderViewRow() {
+      const row = $("view-row");
+      const note = $("view-note");
+      row.classList.toggle("hidden", !state.supportRound);
+      note.textContent = state.supportRound
+        ? `Support round: the Level 1 questions are shown. Your questions are still checked at Level ${state.level}.`
+        : "";
+    }
+
+    function renderWorksheet() {
+      renderViewRow();
+      const regionMessage = $("region-message");
+      const openRegion = getOpenRegion();
+      if (openRegion) {
+        regionMessage.className = "banner banner-success";
+        regionMessage.textContent = `Region found: ${openRegion}. Its questions are open; the other regions stay locked.`;
+      } else {
+        regionMessage.className = "banner banner-warn";
+        regionMessage.textContent = "Start with a region question. When you get a Yes, that region's questions open.";
+      }
+      worksheetEl.innerHTML = "";
+      buildWorksheet(state.level).forEach(region => {
+        const section = document.createElement("section");
+        section.className = "region";
+        section.dataset.region = region.region;
+        section.setAttribute("aria-label", region.region);
+
+        // Region question as a heading (also a question the student can ask)
+        const heading = document.createElement("div");
+        heading.className = "region-heading";
+        const headingRows = createQuestionRow(region.regionFeature, 0, region.region);
+        const headingRow = headingRows.firstChild;
+        headingRow.style.flex = "1";
+        headingRow.style.marginBottom = "0";
+        headingRow.querySelector(".q-select").classList.add("q-text");
+        heading.appendChild(headingRows.firstChild);
+        section.appendChild(heading);
+        if (headingRows.firstChild) section.appendChild(headingRows.firstChild); // typing box, if selected
+
+        region.bones.forEach(bone => {
+          const group = document.createElement("div");
+          group.className = "bone-group";
+          // Levels 1–2: the bone's name from the answer key (with read-aloud). Level 3: no label.
+          if (state.level < 3) {
+            const label = document.createElement("div");
+            label.className = "bone-label";
+            const name = ANSWER_KEY.targets.find(t => t.id === bone.targetId).name;
+            const nameEl = document.createElement("span");
+            nameEl.className = "bone-number";
+            nameEl.textContent = name;
+            label.appendChild(nameEl);
+            if (SUPPORTS_AUDIO) label.appendChild(makeAudioButton(name, name));
+            group.appendChild(label);
+          } else {
+            group.setAttribute("aria-label", "Bone group");
+            group.setAttribute("role", "group");
+          }
+          bone.features.forEach(f => group.appendChild(createQuestionRow(f, bone.number, region.region)));
+          section.appendChild(group);
+        });
+        worksheetEl.appendChild(section);
+      });
+    }
+
+    function renderGuessPanel() {
+      const unlocked = isGuessUnlocked();
+
+      if (state.lastWrongGuessMessage) {
+        guessFeedback.textContent = state.lastWrongGuessMessage;
+        guessFeedback.classList.remove("hidden");
+      } else {
+        guessFeedback.classList.add("hidden");
+      }
+
+      if (state.phase !== "playing") {
+        guessStatusBanner.className = "banner banner-success";
+        guessStatusBanner.textContent = "Bone identified. Complete the steps after the round.";
+      } else if (unlocked) {
+        guessStatusBanner.className = "banner banner-success";
+        guessStatusBanner.innerHTML = "<strong>Guessing unlocked!</strong> You may guess now, or keep asking questions.";
+      } else {
+        guessStatusBanner.className = "banner banner-warn";
+        guessStatusBanner.innerHTML = `<strong>Guessing locked:</strong> ${escapeHtml(getGuessProgressText())}`;
+      }
+
+      const wrongIds = new Set(state.guesses.filter(g => !g.correct).map(g => g.targetId));
+      const previousSelection = guessSelect.value;
+      guessSelect.innerHTML = `<option value="">-- Choose a bone --</option>`;
+      getLevelTargets(state.level).forEach(t => {
+        const opt = document.createElement("option");
+        opt.value = String(t.id);
+        const eliminated = wrongIds.has(t.id);
+        opt.textContent = eliminated ? `${t.name} — already ruled out` : t.name;
+        opt.disabled = eliminated;
+        guessSelect.appendChild(opt);
+      });
+      if (previousSelection && !wrongIds.has(Number(previousSelection))) guessSelect.value = previousSelection;
+
+      guessSelect.disabled = state.phase !== "playing";
+      btnGuess.disabled = !unlocked || !guessSelect.value;
+      btnListenBone.disabled = !guessSelect.value;
+      btnListenBone.classList.toggle("hidden", !SUPPORTS_AUDIO);
+    }
+
+    function renderPhasePanels() {
+      const isPlaying = state.phase === "playing";
+      const isReflecting = state.phase === "reflecting";
+
+      questionCard.classList.toggle("hidden", !isPlaying);
+      [winBanner, checklistCard, reflectionCard, nextRoundCard].forEach(el => el.classList.toggle("hidden", !isReflecting));
+
+      if (isReflecting) {
+        const g = state.guesses.length;
+        winBanner.innerHTML = `<strong>Correct!</strong> The mystery bone is <strong>${escapeHtml(state.secretTarget.name)}</strong>. You found it in ${state.transcript.length} questions and ${g} ${g === 1 ? "guess" : "guesses"}.`;
+        renderChecklist();
+        updateReflectionControls();
+        renderProposals();
+        winBanner.innerHTML = `<strong>Round ${state.roundNumber} \u00b7 Level ${state.level}.</strong> ` + winBanner.innerHTML;
+      }
+    }
+
+    function getNextRoundDescription() {
+      let level = state.level;
+      if (state.nextLevelChoice === "up" && level < 3) level += 1;
+      const support = state.supportChoice === "yes" && level > 1;
+      return support ? `Level ${level}, with the Level 1 questions (support round)` : `Level ${level}`;
+    }
+
+    function buildRoundSummary() {
+      const lvl = progress.levels[state.level];
+      const used = lvl.used.map(id => ANSWER_KEY.targets.find(t => t.id === id).name);
+      const wrong = state.guesses.filter(g => !g.correct).length;
+      const yes = getYesCount();
+      const hints = state.hintsUsed.length;
+      return [
+        "The Mystery Bone Challenge \u2014 round summary",
+        `Round: ${state.roundNumber} \u00b7 Level: ${state.level}`,
+        `Rounds in a row at Level ${state.level} identified in ${STREAK_MAX_QUESTIONS} questions or fewer: ${lvl.streak}`,
+        `Bones already used at Level ${state.level} (${used.length} of ${getLevelTargets(state.level).length}): ${used.join(", ")}`,
+        `This round: ${state.secretTarget.name} \u00b7 ${state.transcript.length} questions \u00b7 ${yes} Yes answers \u00b7 ${wrong} wrong ${wrong === 1 ? "guess" : "guesses"} \u00b7 hints used: ${hints}`,
+        `Next round: ${getNextRoundDescription()}`
+      ].join("\n");
+    }
+
+    function renderProposals() {
+      const area = $("proposal-area");
+      area.innerHTML = "";
+      const lvl = progress.levels[state.level];
+      const q = state.transcript.length;
+
+      if (state.level < 3 && lvl.streak >= STREAK_TARGET) {
+        area.appendChild(makeProposal(
+          `You identified ${lvl.streak} bones in a row in ${STREAK_MAX_QUESTIONS} questions or fewer at Level ${state.level}. Would you like to try Level ${state.level + 1} in the next round? You decide.`,
+          [[`Yes, go to Level ${state.level + 1}`, "up"], [`No, stay at Level ${state.level}`, "stay"]],
+          state.nextLevelChoice,
+          choice => { state.nextLevelChoice = choice; },
+          { up: `Next round: Level ${state.level + 1}.`, stay: `Next round: Level ${state.level}.` }
+        ));
+      }
+
+      if (state.level > 1 && q > SUPPORT_THRESHOLD) {
+        area.appendChild(makeProposal(
+          `This round took more than ${SUPPORT_THRESHOLD} questions. For the next round, would you like to use the Level 1 questions (full questions, all 27 bones)? You decide.`,
+          [["Yes, use the Level 1 questions", "yes"], ["No, thanks", "no"]],
+          state.supportChoice,
+          choice => {
+            state.supportChoice = choice;
+            progress.pendingSupport = choice === "yes";
+            saveProgress();
+          },
+          { yes: "Next round: the Level 1 questions will be shown.", no: "Next round: the usual questions." }
+        ));
+      }
+      $("summary-text").textContent = buildRoundSummary();
+    }
+
+    function makeProposal(message, options, current, onChoose, confirmations) {
+      const box = document.createElement("div");
+      box.className = "proposal";
+      const p = document.createElement("p");
+      p.textContent = message;
+      box.appendChild(p);
+      const row = document.createElement("div");
+      row.className = "choice-row";
+      options.forEach(([label, value]) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = current === value ? "btn-primary" : "btn-secondary";
+        btn.textContent = label;
+        btn.setAttribute("aria-pressed", String(current === value));
+        btn.addEventListener("click", () => { onChoose(value); renderProposals(); });
+        row.appendChild(btn);
+      });
+      box.appendChild(row);
+      if (current) {
+        const c = document.createElement("p");
+        c.className = "chosen";
+        c.textContent = confirmations[current];
+        box.appendChild(c);
+      }
+      return box;
+    }
+
+    function updateReflectionControls() {
+      sentenceCounterEl.textContent = `Sentences: ${countSentences(reflectionInput.value)}`;
+      btnGetFeedback.disabled = reflectionInput.value.trim().length === 0;
+    }
+
+    function buildTranscriptList() {
+      const ul = document.createElement("ul");
+      ul.className = "transcript-list";
+      state.transcript.forEach(item => {
+        const li = document.createElement("li");
+        li.className = "transcript-item";
+        const left = document.createElement("div");
+        left.innerHTML = `<span class="transcript-num">Q${item.number}</span> ${escapeHtml(item.acceptedVersion)}${item.fullQuestionShown ? ' <em style="color: var(--muted);">(full question shown)</em>' : item.level2VersionShown ? ' <em style="color: var(--muted);">(Level 2 version shown)</em>' : ""}`;
+        const controls = document.createElement("div");
+        controls.className = "row-controls";
+        if (SUPPORTS_AUDIO) controls.appendChild(makeAudioButton(item.modelQuestion, `question ${item.number}`));
+        const badge = document.createElement("span");
+        badge.className = `badge ${item.answer === "Yes" ? "badge-yes" : "badge-no"}`;
+        badge.textContent = `Q${item.number}: ${item.answer}`;
+        controls.appendChild(badge);
+        li.appendChild(left);
+        li.appendChild(controls);
+        ul.appendChild(li);
+      });
+      return ul;
+    }
+
+    function fillTranscript(container) {
+      if (state.transcript.length === 0) {
+        container.innerHTML = `<div class="empty-state">No questions answered yet. Choose a question and write it to begin.</div>`;
+        return;
+      }
+      const ul = buildTranscriptList();
+      container.innerHTML = "";
+      container.appendChild(ul);
+      ul.scrollTop = ul.scrollHeight;
+    }
+
+    function updateMyAnswersButton() {
+      const n = state.transcript.length;
+      $("btn-my-answers").textContent = n > 0 ? `My answers (${n})` : "My answers";
+    }
+
+    function renderTranscript() {
+      updateMyAnswersButton();
+      fillTranscript(transcriptContainer);
+      fillTranscript(inlineAnswersEl);
+    }
+
+    function setInlineAnswersOpen(open) {
+      inlineAnswersEl.classList.toggle("hidden", !open);
+      btnShowAnswers.setAttribute("aria-expanded", String(open));
+      btnShowAnswers.textContent = open ? "Hide my answers" : "Show my answers";
+    }
+
+    function renderGuessLog() {
+      if (state.guesses.length === 0) {
+        guessLogContainer.innerHTML = `<div class="empty-state">No guesses made yet.</div>`;
+        return;
+      }
+      const ul = document.createElement("ul");
+      ul.className = "guess-history";
+      state.guesses.forEach(g => {
+        const li = document.createElement("li");
+        const left = document.createElement("span");
+        left.innerHTML = `<strong>Guess ${g.number}</strong> (after Q${g.atQuestionCount}): ${escapeHtml(g.targetName)}`;
+        const badge = document.createElement("span");
+        badge.className = `badge ${g.correct ? "badge-yes" : "badge-no"}`;
+        badge.textContent = g.correct ? "Correct" : "Incorrect";
+        li.appendChild(left);
+        li.appendChild(badge);
+        ul.appendChild(li);
+      });
+      guessLogContainer.innerHTML = "";
+      guessLogContainer.appendChild(ul);
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderPhasePanels();
+      if (state.phase === "playing") renderWorksheet();
+      renderGuessPanel();
+      renderTranscript();
+      renderGuessLog();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function roundInProgress() {
+      return state.phase === "playing" && (state.transcript.length > 0 || state.pendingAttempts.length > 0 || state.guesses.length > 0);
+    }
+
+    // ---------- Event listeners ----------
+    levelSwitchEl.querySelectorAll("button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const level = Number(btn.dataset.level);
+        if (level === currentLevel) return;
+        if (roundInProgress() && !confirm(`Switch to Level ${level}? This starts a new round with a new mystery bone.`)) return;
+        if (state) state.nextLevelChoice = null;
+        currentLevel = level;
+        startNewRound();
+      });
+    });
+
+    // ---------- Display preferences (saved on this device) ----------
+    function savePrefs() {
+      try {
+        window.localStorage.setItem(PREFS_KEY, JSON.stringify({
+          textSizeIndex,
+          highContrast: document.body.classList.contains("high-contrast"),
+          readOnClick
+        }));
+      } catch (e) { /* ignore */ }
+    }
+
+    function applyTextSize() {
+      document.documentElement.style.fontSize = `${TEXT_SIZES[textSizeIndex]}%`;
+      $("size-value").textContent = `${Math.round(TEXT_SIZES[textSizeIndex])}%`;
+      $("btn-text-smaller").disabled = textSizeIndex === 0;
+      $("btn-text-larger").disabled = textSizeIndex === TEXT_SIZES.length - 1;
+    }
+
+    function applyContrast(on) {
+      document.body.classList.toggle("high-contrast", on);
+      $("btn-contrast").setAttribute("aria-pressed", String(on));
+      $("btn-contrast").textContent = on ? "High contrast: On" : "High contrast: Off";
+    }
+
+    function applyReadOnClick() {
+      const btn = $("btn-read-on-click");
+      btn.setAttribute("aria-pressed", String(readOnClick));
+      btn.textContent = `🔊 Read questions when I click: ${readOnClick ? "On" : "Off"}`;
+    }
+
+    (function loadPrefs() {
+      let prefs = {};
+      try { prefs = JSON.parse(window.localStorage.getItem(PREFS_KEY) || "{}") || {}; } catch (e) { prefs = {}; }
+      if (Number.isInteger(prefs.textSizeIndex)) textSizeIndex = Math.min(Math.max(prefs.textSizeIndex, 0), TEXT_SIZES.length - 1);
+      if (typeof prefs.readOnClick === "boolean") readOnClick = prefs.readOnClick;
+      applyTextSize();
+      applyContrast(Boolean(prefs.highContrast));
+      applyReadOnClick();
+    })();
+
+    $("btn-text-smaller").addEventListener("click", () => {
+      textSizeIndex = Math.max(0, textSizeIndex - 1);
+      applyTextSize();
+      savePrefs();
+    });
+    $("btn-text-larger").addEventListener("click", () => {
+      textSizeIndex = Math.min(TEXT_SIZES.length - 1, textSizeIndex + 1);
+      applyTextSize();
+      savePrefs();
+    });
+
+    // ---------- Dialogs: skeleton and "My answers" ----------
+    function openDialog(dlg) {
+      if (typeof dlg.showModal === "function") dlg.showModal();
+      else dlg.setAttribute("open", "");
+    }
+    document.querySelectorAll("dialog").forEach(dlg => {
+      dlg.querySelector("[data-close]").addEventListener("click", () => dlg.close ? dlg.close() : dlg.removeAttribute("open"));
+      dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); }); // tap outside to close
+    });
+    $("skeleton-large").src = document.querySelector("#skeleton-card .skeleton-img").src; // same image, stored once
+    $("btn-skeleton").addEventListener("click", () => openDialog($("skeleton-dialog")));
+    $("btn-my-answers").addEventListener("click", () => {
+      const body = $("answers-dialog-body");
+      fillTranscript(body);
+      openDialog($("answers-dialog"));
+      const list = body.querySelector(".transcript-list");
+      if (list) list.scrollTop = list.scrollHeight;
+    });
+    $("answers-dialog-body").addEventListener("copy", e => e.preventDefault());
+    [transcriptContainer, inlineAnswersEl].forEach(el => {
+      el.addEventListener("copy", e => e.preventDefault());
+      el.addEventListener("dragstart", e => e.preventDefault());
+    });
+    worksheetEl.addEventListener("copy", e => {
+      if (!e.target.closest || !e.target.closest("textarea")) e.preventDefault();
+    });
+    worksheetEl.addEventListener("dragstart", e => {
+      if (!e.target.closest || !e.target.closest("textarea")) e.preventDefault();
+    });
+    $("btn-read-on-click").addEventListener("click", () => {
+      readOnClick = !readOnClick;
+      applyReadOnClick();
+      savePrefs();
+    });
+    $("btn-contrast").addEventListener("click", () => {
+      applyContrast(!document.body.classList.contains("high-contrast"));
+      savePrefs();
+    });
+
+    guessSelect.addEventListener("change", () => {
+      btnGuess.disabled = !isGuessUnlocked() || !guessSelect.value;
+      btnListenBone.disabled = !guessSelect.value;
+    });
+    btnListenBone.addEventListener("click", () => {
+      const t = ANSWER_KEY.targets.find(x => x.id === Number(guessSelect.value));
+      if (t) speakText(t.name);
+    });
+    btnGuess.addEventListener("click", submitGuess);
+
+    reflectionInput.addEventListener("input", () => {
+      updateReflectionControls();
+      // If the reflection changes after copying, the student copies again to send the new version.
+      if (state.feedbackCopied) {
+        feedbackStatus.textContent = "Your reflection changed. Select \u201cGet feedback\u201d again to copy the new version.";
+        feedbackFallback.classList.add("hidden");
+      }
+    });
+    btnGetFeedback.addEventListener("click", getFeedback);
+    $("btn-select-all").addEventListener("click", () => {
+      feedbackTextEl.focus();
+      feedbackTextEl.select();
+      feedbackTextEl.setSelectionRange(0, feedbackTextEl.value.length);
+    });
+    $("btn-show-text").addEventListener("click", () => {
+      if (!reflectionInput.value.trim()) return;
+      showFallback(buildFeedbackText());
+    });
+    btnShowAnswers.addEventListener("click", () => {
+      setInlineAnswersOpen(inlineAnswersEl.classList.contains("hidden"));
+    });
+
+    $("btn-new-round").addEventListener("click", () => {
+      if (roundInProgress() && !confirm("Start a new round with a new mystery bone?")) return;
+      startNewRound();
+    });
+    $("btn-play-again").addEventListener("click", startNewRound);
+    $("btn-copy-summary").addEventListener("click", async () => {
+      const ok = await copyText(buildRoundSummary());
+      const status = $("summary-status");
+      status.classList.remove("hidden");
+      status.textContent = ok ? " \u2713 Copied." : " Copying is blocked here: select the summary text above and copy it.";
+    });
+    $("btn-reset-progress").addEventListener("click", () => {
+      if (!confirm("Reset your progress? Your rounds, streaks and the list of used bones will be deleted on this device.")) return;
+      progress = emptyProgress();
+      progress.currentLevel = currentLevel;
+      saveProgress();
+      state.nextLevelChoice = null;
+      state.supportChoice = null;
+      startNewRound();
+    });
+
+    // ---------- Initialize ----------
+    startNewRound();
+  </script>
+</body>
+</html>
