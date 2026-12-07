@@ -468,6 +468,12 @@
     body.high-contrast .my-answers-fab { color: #000000; box-shadow: 0 0 0 3px #ffffff; }
     body.high-contrast a, body.high-contrast .btn-link { color: #ffff00; }
     body.high-contrast .summary-text, body.high-contrast .checklist-table thead th { background: #111111; }
+    /* Intro video */
+    .intro-btn { margin: 0 0 14px; }
+    #video-dialog { width: min(1280px, calc(100vw - 24px)); }
+    #intro-video { display: block; width: 100%; max-height: calc(100vh - 150px); background: #000000; border-radius: 8px; }
+    .video-note { margin: 8px 0 0; font-size: 0.88rem; color: var(--muted); }
+    .video-error { margin: 8px 0 0; color: var(--no-text); font-weight: 700; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
     .hidden { display: none !important; }
   </style>
@@ -520,6 +526,7 @@
             </ul>
             <p class="steps-note">Each bone on the list is a separate option. Answer according to the list categories and the worksheet clues, not general anatomy.</p>
           </div>
+          <button type="button" class="btn-secondary intro-btn" id="btn-intro-video" aria-haspopup="dialog">▶ Watch the intro (1 minute)</button>
           <p class="card-desc" id="level-instructions"></p>
           <div class="view-row hidden" id="view-row">
             <span id="view-note"></span>
@@ -688,6 +695,18 @@
         <li><span class="swatch" style="background: var(--region-lower)"></span> <strong>Lower limbs</strong>: <em>Is it part of the lower limb?</em> In this game, the pelvis is in this region.</li>
       </ul>
     </div>
+  </dialog>
+
+  <dialog id="video-dialog" aria-labelledby="video-dialog-title">
+    <div class="dialog-head">
+      <h2 id="video-dialog-title">The Mystery Bone Challenge: intro</h2>
+      <button type="button" class="btn-secondary" data-close>Close</button>
+    </div>
+    <video id="intro-video" controls playsinline preload="metadata" src="intro.mp4">
+      Your browser cannot play this video.
+    </video>
+    <p class="video-error hidden" id="video-error" role="alert">The video could not be loaded.</p>
+    <p class="video-note">On a phone, turn it sideways and tap full screen for the biggest view.</p>
   </dialog>
 
   <dialog id="answers-dialog" aria-labelledby="answers-dialog-title">
@@ -2922,6 +2941,14 @@
     });
     $("skeleton-large").src = document.querySelector("#skeleton-card .skeleton-img").src; // same image, stored once
     $("btn-skeleton").addEventListener("click", () => openDialog($("skeleton-dialog")));
+    // Intro video: plays only when the student presses play; stops when the window closes.
+    const introVideo = $("intro-video");
+    $("btn-intro-video").addEventListener("click", () => openDialog($("video-dialog")));
+    $("video-dialog").addEventListener("close", () => introVideo.pause());
+    introVideo.addEventListener("error", () => {
+      introVideo.classList.add("hidden");
+      $("video-error").classList.remove("hidden");
+    });
     $("btn-my-answers").addEventListener("click", () => {
       const body = $("answers-dialog-body");
       fillTranscript(body);
